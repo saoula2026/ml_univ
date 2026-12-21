@@ -11,3 +11,4 @@ docs/private/
 .env
 .env.*
 !.env.example
+src/dashboard/.vite/
