@@ -1,37 +1,55 @@
-import {useEffect,useState} from "react";
-import {slides, type Language} from "./content";
-import evidence from "./evidence.json";
 import "./styles.css";
 
-const labels=["BMI only","Multiple OLS","Polynomial OLS","Ridge","Lasso","Poly + Ridge","Poly + Lasso"];
-const topics=["Opening","Question","Two learning levels","Method","Data portrait","Validation","Course evidence","Architecture","Research horizon","Conclusion"];
-export default function App(){
-  const [index,setIndex]=useState(0),[language,setLanguage]=useState<Language>("en");
-  const [light,setLight]=useState(false),[build,setBuild]=useState(0),[notes,setNotes]=useState(false);
-  const slide=slides[language][index];
-  const next=()=>{if(build<2)setBuild(b=>b+1);else{setIndex(i=>Math.min(i+1,9));setBuild(0)}};
-  const go=(i:number)=>{setIndex(Math.max(0,Math.min(9,i)));setBuild(0)};
-  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.target as HTMLElement).closest("button,select,input"))return;if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();next()}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(index-1)}if(e.key==="Home")go(0);if(e.key==="End")go(9);if(e.key.toLowerCase()==="n")setNotes(n=>!n)};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler)},[index,build]);
-  async function fullscreen(){if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen().catch(()=>{})}
-  return <div className={`deck ${light?"light":""}`} lang={language} dir={slide.direction}>
-    <header className="deck-header"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();go(0)}}>SELECT<span> / </span>ML</a><span className="edition">A UNIVERSITY RESEARCH PROJECT · 2026</span><div className="tools"><button onClick={()=>setLanguage(l=>l==="en"?"ar":"en")} aria-label="Switch language">{language==="en"?"العربية":"English"}</button><button onClick={()=>setLight(v=>!v)} aria-label="Toggle theme">{light?"Dark":"Light"}</button><button onClick={fullscreen} aria-label="Fullscreen">⛶</button><button onClick={()=>window.print()} aria-label="Print or save PDF">PDF</button></div></header>
-    <main key={index+language} className={`slide slide-${index} reveal-${build}`}>
-      <div className="slide-copy"><div className="eyebrow"><span className="short-line"/>{slide.eyebrow}</div><h1>{slide.title}</h1><p className="lead">{slide.body[0]}</p>{slide.body.slice(1).map((text,i)=><p key={text} className={`support step-${i+1} ${build>=i+1?"shown":""}`}>{text}</p>)}{index===0&&<div className="author"><strong>SAOULA YOUCEF ABDERRAZAK</strong><span>Master 1 · Artificial Intelligence</span><span>Ahmed Ben Yahia Elwancharissi University · Tissemsilt</span></div>}{index===6&&<p className="citation">Source: tp2/results/model_comparison.csv · Diabetes (442 × 10) · 353 train / 89 test · seed 42. Historical TP2 test results, not a cross-dataset selector evaluation.</p>}</div>
-      <div className="visual" aria-label={`${topics[index]} visual explanation`}>
-        {index===0&&<div className="orbit"><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><div className="core">D<span>dataset</span></div>{["Linear","Trees","SVM","k-NN","Clustering"].map((s,i)=><div key={s} className={`satellite sat-${i}`}>{s}<span>candidate {i+1}</span></div>)}<div className="orbit-caption">ONE DATASET. DIFFERENT INDUCTIVE BIASES.</div></div>}
-        {index===1&&<div className="question-art"><span className="giant">D → A?</span><div className="equation-label">DATASET CHARACTERISTICS → ALGORITHM CHOICE</div><div className="quote">“Best” is a property of the<br/>problem, metric, and protocol.</div></div>}
-        {index===2&&<div className="levels"><article><span>LEVEL 01 · ORDINARY LEARNING</span><h3>Rows → predictions</h3><div className="matrix">{Array.from({length:35},(_,i)=><i key={i} style={{opacity:.25+(i%5)*.13}}/>)}</div><p>One dataset. Many examples.</p></article><article className={build>=1?"highlight":""}><span>LEVEL 02 · META-LEARNING</span><h3>Datasets → candidates</h3><div className="dataset-groups"><b>D₁</b><b>D₂</b><b>D₃</b><b>Dₙ</b></div><p>Whole datasets are the evaluation groups.</p></article></div>}
-        {index===3&&<div className="pipeline">{["01 / Validate & profile","02 / Lock the holdout","03 / Pipelines + training CV","04 / Rank by CV evidence","05 / Evaluate & preserve"].map((s,i)=><div key={s} style={{animationDelay:`${i*.13}s`}}><span>{s}</span><b>↘</b></div>)}<small>STAGE A · IMPLEMENTED WORKFLOW</small></div>}
-        {index===4&&<div className="portrait"><div className="portrait-grid"><div><strong>n</strong><span>sample count</span></div><div><strong>p</strong><span>feature count</span></div><div><strong>∅</strong><span>missingness</span></div><div><strong>σ</strong><span>scale & variation</span></div></div><div className="feature-track">{[32,69,44,86,53,97,28,64,78,42].map((h,i)=><i key={i} style={{height:`${h}%`}}/>)}</div><small>CONCEPTUAL META-FEATURES · NOT MEASURED DATA</small></div>}
-        {index===5&&<div className="validation"><div className="split"><span>80% TRAINING</span><span>20% TEST</span></div><div className="folds">{Array.from({length:5},(_,i)=><div key={i}>{Array.from({length:5},(_,j)=><i key={j} className={i===j?"held":""}/>)}</div>)}</div><p>Fit imputation + scaling within each fold.</p><div className="lock">LOCKED HOLDOUT · NEVER USED FOR RANKING</div><small>FUTURE SELECTOR: HOLD OUT ENTIRE DATASETS, NOT ROWS</small></div>}
-        {index===6&&<div className="chart"><div className="chart-head"><span>TP2 · TRAIN / TEST RMSE</span><span><i/> train <i/> test · lower is better</span></div>{evidence.map((r,i)=><div className="bar-row" key={r.Model}><label>{labels[i]}</label><div className="bar-pair"><div className="bar train" style={{width:`${r['Train RMSE']/70*100}%`}}/><div className="bar test" style={{width:`${r['Test RMSE']/70*100}%`}}/></div><b>{r['Test RMSE'].toFixed(2)}</b></div>)}<p className="chart-insight">More flexibility ≠ better generalization.<br/>Regularization closes the gap.</p><figure className="source-plot"><img src="./figures/ridge_actual_vs_predicted.png" alt="TP2 Ridge actual-versus-predicted diabetes outcome plot"/><figcaption>TP2 regularization study · Ridge · actual vs predicted</figcaption></figure></div>}
-        {index===7&&<div className="architecture"><div><span>RESEARCH & EXECUTION</span><h3>Jupyter + Python engine</h3><p>Reusable models · pipelines · protocol</p></div><b>↕</b><div><span>OPERATIONAL APPLICATION</span><h3>React ↔ FastAPI ↔ SQLite</h3><p>Upload · profile · benchmark · evidence</p></div><b>⋮</b><div className="separate"><span>INDEPENDENT STATIC FRONTEND</span><h3>This academic presentation</h3><p>Story · diagrams · source-labelled findings</p></div></div>}
-        {index===8&&<div className="horizon"><article><span>NOW / STAGE A</span><h3>Build the evidence.</h3><p>Governed comparisons<br/>Reproducible records<br/>Honest failure states</p></article><div>→</div><article><span>NEXT / STAGE B</span><h3>Learn across datasets.</h3><p>Diverse dataset corpus<br/>Grouped validation<br/>Simple selector baselines</p><b>RESEARCH DIRECTION · NOT VALIDATED</b></article></div>}
-        {index===9&&<div className="closing"><span>01</span><h2>Understand the data.</h2><span>02</span><h2>Compare fairly.</h2><span>03</span><h2>Earn the recommendation.</h2><p>THANK YOU · QUESTIONS & DISCUSSION</p></div>}
-      </div>
-    </main>
-    {notes&&<aside className="speaker-notes"><strong>Speaker cue / {topics[index]}</strong><p>{slide.body.join(" ")}</p></aside>}
-    <footer><span className="chapter">{String(index+1).padStart(2,"0")} <i>/ 10</i> <b>{topics[index]}</b></span><div className="dots" aria-label="Slide navigation">{topics.map((t,i)=><button key={t} aria-label={`Slide ${i+1}: ${t}`} aria-current={index===i?"step":undefined} className={index===i?"selected":""} onClick={()=>go(i)}/>)}</div><div className="nav"><button onClick={()=>setNotes(n=>!n)} aria-pressed={notes}>Notes</button><button onClick={()=>go(index-1)} disabled={index===0} aria-label="Previous slide">←</button><button onClick={next} aria-label="Next build or slide">{build<2?"Reveal":"Next"} →</button></div></footer><div className="progress-line" style={{width:`${(index+1)*10}%`}}/>
-    <div className="print-deck">{slides[language].map((s,i)=><section key={s.title} dir={s.direction}><small>{i+1} / 10 · {s.eyebrow}</small><h1>{s.title}</h1>{s.body.map(p=><p key={p}>{p}</p>)}{i===6&&<img src="./figures/ridge_actual_vs_predicted.png" alt="TP2 Ridge actual versus predicted"/>}</section>)}</div>
+const stages = [
+  ["01", "ملف البيانات", "Dataset", "blue"],
+  ["02", "ملامح قابلة للفحص", "Profile", "violet"],
+  ["03", "ثلاثة مرشحين", "Rules shortlist", "amber"],
+  ["04", "اختيار بالتحقق المتقاطع", "Training CV", "violet"],
+  ["05", "تقييم نهائي للفائز فقط", "Winner holdout", "green"],
+];
+
+function Workflow() {
+  return <div className="flow" aria-label="مسار التجربة من ملف البيانات إلى تقييم الفائز">
+    {stages.map(([num, ar, en, color], i) => <div className={`flow-step ${color}`} key={num}>
+      <span className="flow-num">{num}</span><div><strong>{ar}</strong><small>{en}</small></div>
+      {i < stages.length - 1 && <span className="connector" aria-hidden="true">↓</span>}
+    </div>)}
   </div>;
+}
+
+function EvidenceSketch() {
+  return <div className="evidence-sketch" role="img" aria-label="ثلاثة مرشحين تقارنهم درجات CV، ثم يصل فائز واحد إلى holdout">
+    <div className="candidate"><span>مرشح أ</span><i style={{ width: "72%" }}/></div>
+    <div className="candidate"><span>مرشح ب</span><i style={{ width: "88%" }}/></div>
+    <div className="candidate"><span>مرشح ج</span><i style={{ width: "65%" }}/></div>
+    <div className="cv-bracket">مقارنة CV على بيانات التدريب</div>
+    <div className="winner-line"><b>الفائز وفق CV</b><span>→</span><b className="holdout">Holdout مرة واحدة</b></div>
+    <p>رسم توضيحي للبروتوكول — لا يعرض نتائج نموذج</p>
+  </div>;
+}
+
+export default function App() {
+  return <main className="page" dir="rtl" lang="ar">
+    <header className="masthead"><span>مشروع جامعي · تعلم آلي</span><span>مسار منهجي قابل للمراجعة</span></header>
+    <section className="hero">
+      <div><p className="kicker">اختيار الخوارزمية يبدأ من طريقة التقييم</p>
+        <h1>من ملف البيانات<br/>إلى قرار يمكن تبريره</h1>
+        <p className="lede">سير عمل يقارن خوارزميات المقرر على دليل التدريب، ويحمي مجموعة الاختبار حتى تثبيت الفائز.</p>
+      </div>
+      <div className="hero-rule"><span>قاعدة الحوكمة</span><strong>لا يرى الخاسرون<br/>نتيجة الاختبار النهائي</strong></div>
+    </section>
+    <section className="workflow-section">
+      <div className="section-heading"><span>01 / المسار</span><h2>كل مرحلة تترك دليلاً للمرحلة التالية</h2></div>
+      <Workflow />
+    </section>
+    <section className="decision-section">
+      <div className="section-heading"><span>02 / الاختيار</span><h2>القواعد تقترح؛ CV يقرر</h2></div>
+      <div className="decision-grid"><div><p>ملامح الجدول — مثل عدد الصفوف والأعمدة وتوازن الفئات — توجه shortlist صغيرة مع سبب مكتوب.</p><p>بعدها تُضبط المرشحات على folds التدريب فقط. متوسط CV هو أداة الاختيار؛ holdout ليس أداة ترتيب.</p><p className="caveat">القواعد شفافة لكنها ليست متعلّماً عاماً، والاقتراح ليس ضماناً للأداء.</p></div><EvidenceSketch /></div>
+    </section>
+    <section className="scope-section">
+      <div className="section-heading"><span>03 / الحدود</span><h2>ما الذي تقوله النتيجة؟ وما الذي لا تقوله؟</h2></div>
+      <div className="scope-columns"><article><b className="scope-mark green-mark">ضمن النطاق</b><p>تصنيف وانحدار بإجراءات تحقق محددة؛ وتجميع بأدلة داخلية مع فصل نقاط الضجيج.</p></article><article><b className="scope-mark red-mark">ليس ادعاءً</b><p>لا يوجد نموذج meta-learning متدرّب، ولا ضمان تعميم على جداول لم تُختبر.</p></article><article><b className="scope-mark amber-mark">حدّ عملي</b><p>استنتاج المهمة والهدف آلياً heuristic؛ تُعرض الثقة والسبب قبل التشغيل.</p></article></div>
+    </section>
+    <footer className="endnote"><span>Stage A</span><p>قيمة التجربة في وضوح الدليل وحدوده، لا في وعدٍ أكبر من البيانات.</p></footer>
+  </main>;
 }

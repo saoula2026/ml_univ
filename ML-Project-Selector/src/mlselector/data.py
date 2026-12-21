@@ -160,12 +160,25 @@ def load_csv_dataset(path_or_file, *, task: str, target: str | None = None,
 
 def infer_csv_decisions(path_or_file, *, max_rows: int = 100_000) -> dict:
     """Inspect a CSV and return explainable defaults without training a model."""
-    if hasattr(path_or_file, "seek"):
-        position = path_or_file.tell(); raw = path_or_file.read(); path_or_file.seek(position)
-        frame = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig", sep=csv.Sniffer().sniff(
-            raw[:65536].decode("utf-8-sig"), delimiters=",;\t|").delimiter, nrows=max_rows)
-    else:
-        frame = pd.read_csv(path_or_file, encoding="utf-8-sig", nrows=max_rows)
+    try:
+        if hasattr(path_or_file, "seek"):
+            position = path_or_file.tell(); raw = path_or_file.read(); path_or_file.seek(position)
+            sample = raw[:65536].decode("utf-8-sig")
+            delimiter = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
+            frame = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig", sep=delimiter, nrows=max_rows + 1)
+        else:
+            with open(path_or_file, "rb") as source:
+                sample = source.read(65536).decode("utf-8-sig")
+            delimiter = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
+            frame = pd.read_csv(path_or_file, encoding="utf-8-sig", sep=delimiter, nrows=max_rows + 1)
+    except UnicodeDecodeError as exc:
+        raise ValueError("CSV must be UTF-8 encoded") from exc
+    except Exception as exc:
+        raise ValueError(f"Could not inspect CSV: {exc}") from exc
+    if frame.empty:
+        raise ValueError("CSV contains no data rows")
+    if len(frame) > max_rows:
+        raise ValueError(f"CSV exceeds inspection limit ({max_rows} rows)")
     columns = list(frame.columns)
     candidates = []
     for col in columns:

@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from mlselector.api import create_app
@@ -63,3 +64,56 @@ def test_csv_preview_start_results_report_and_plot(tmp_path, monkeypatch):
     invalid = client.post("/api/jobs", files={"file": ("bad.csv", content, "text/csv")},
                           data={"task": "regression", "target": "absent"})
     assert invalid.status_code == 422
+
+
+def test_csv_inspection_and_run_without_task_or_target(tmp_path, monkeypatch):
+    monkeypatch.setenv("MLSELECTOR_UPLOAD_DIR", str(tmp_path / "uploads"))
+    app = create_app(tmp_path / "api.sqlite")
+    app.state.jobs.run_inline = True
+    client = TestClient(app)
+    content = "feature,target\n" + "".join(f"{i},{i % 2}\n" for i in range(40))
+    files = {"file": ("auto.csv", content, "text/csv")}
+
+    inspected = client.post("/api/inspect-csv", files=files)
+    assert inspected.status_code == 200
+    decision = inspected.json()
+    assert decision["task"]["value"] == "classification"
+    assert decision["target"]["value"] == "target"
+    assert decision["task"]["reason"]
+    assert decision["task"]["confidence"]
+
+    created = client.post("/api/jobs", files=files)
+    assert created.status_code == 201, created.text
+    assert created.json()["status"] == "ready"
+    assert created.json()["task"] == "classification"
+    started = client.post(f"/api/jobs/{created.json()['job_id']}/start")
+    assert started.status_code == 202
+    assert started.json()["status"] == "succeeded"
+    finished = client.get(f"/api/jobs/{created.json()['job_id']}")
+    assert finished.status_code == 200
+    assert finished.json()["status"] == "succeeded"
+
+
+def test_csv_inspection_accepts_semicolon_delimiter(tmp_path):
+    client = TestClient(create_app(tmp_path / "api.sqlite"))
+    content = "feature;target\n" + "".join(f"{i};{i % 2}\n" for i in range(40))
+    response = client.post("/api/inspect-csv", files={"file": ("semi.csv", content, "text/csv")})
+    assert response.status_code == 200
+    assert response.json()["target"]["value"] == "target"
+
+
+def test_csv_inspection_rejects_rows_beyond_inspection_limit(tmp_path):
+    content = "target,x\n" + "".join(f"{i % 2},{i}\n" for i in range(41))
+    from mlselector.data import infer_csv_decisions
+    import io
+    with pytest.raises(ValueError, match="inspection limit"):
+        infer_csv_decisions(io.BytesIO(content.encode()), max_rows=40)
+
+
+def test_csv_inspection_asks_one_question_when_target_is_ambiguous(tmp_path):
+    client = TestClient(create_app(tmp_path / "api.sqlite"))
+    content = "a,b,c\n" + "".join(f"{i % 2},{i % 3},{i % 4}\n" for i in range(40))
+    response = client.post("/api/inspect-csv", files={"file": ("ambiguous.csv", content, "text/csv")})
+    assert response.status_code == 200
+    assert response.json()["task"]["confidence"] == "low"
+    assert response.json()["clarifying_question"]
