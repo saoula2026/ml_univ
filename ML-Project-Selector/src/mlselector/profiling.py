@@ -44,10 +44,15 @@ def profile_dataset(ds: dict) -> dict:
         "n_samples": int(n_samples),
         "n_features": int(n_features),
         "feature_names": names,
-        "all_numeric": True,  # bundled sklearn datasets used here are numeric
+        "all_numeric": True,  # uploads currently reject categorical features
+        "feature_kinds": {name: "numeric" for name in names},
         "missing_total": int(missing_per_feature.sum()),
         "missing_rate": float(missing_per_feature.sum() / X.size),
         "missing_per_feature": {names[i]: int(missing_per_feature[i]) for i in range(n_features)},
+        "missing_rate_per_feature": {names[i]: float(missing_per_feature[i] / n_samples)
+                                     for i in range(n_features)},
+        "unique_values_per_feature": {names[i]: int(len(np.unique(X[~np.isnan(X[:, i]), i])))
+                                      for i in range(n_features)},
         "duplicate_rows": duplicate_rows,
         "constant_features": constant_features,
         "feature_stats": [
@@ -95,11 +100,16 @@ def profile_dataset(ds: dict) -> dict:
         }
         if abs(profile["regression"]["target"]["skew"]) > 1:
             profile["warnings"].append("Target distribution is notably skewed (|skew|>1); RMSE will be sensitive to large errors.")
-    elif ds["task"] == "clustering":
+    elif ds["task"] == "clustering" and ds.get("y_labels") is not None:
         profile["clustering"] = {
             "known_ground_truth_classes_not_used_for_selection": int(len(np.unique(ds["y_labels"]))),
             "note": "Ground-truth labels exist for these bundled datasets but are NOT used to select "
                     "clusters/parameters; evaluation uses internal indices only (brief §10).",
+        }
+    elif ds["task"] == "clustering":
+        profile["clustering"] = {
+            "known_ground_truth_classes_not_used_for_selection": None,
+            "note": "No ground-truth labels supplied; clustering selection must use internal evidence only.",
         }
     return profile
 

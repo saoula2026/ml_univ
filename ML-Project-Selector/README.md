@@ -1,98 +1,67 @@
 # Intelligent ML Algorithm Selector
 
-A governed, reproducible workflow that profiles a tabular dataset, trains the
-classical algorithms from the university ML course under a leakage-safe
-validation protocol, ranks them by task-appropriate metrics, and presents the
-real results in an interactive React dashboard.
+**SAOULA YOUCEF ABDERRAZAK · AI · Master 1**
+Ahmed Ben Yahia Elwancharissi University · Tissemsilt
 
-This repository directory is self-contained. The original TP1–TP4 coursework
-in the parent repository is unchanged and served as the specification source
-for the algorithm list.
+Stage A is a governed, course-aligned workflow for profiling a tabular CSV, evaluating eligible classical algorithms with an explicit validation protocol, and reporting ranked evidence. It is **not a trained meta-learning selector**. Learning which algorithm works on a new dataset from dataset-level evidence is future research (Stage B). Anomaly detection is out of scope.
 
-## What this is — and is not
+## Project components
+- `src/mlselector/`: data validation, profiling, course model registry, benchmark runner, SQLite-backed jobs, and FastAPI endpoints.
+- `src/dashboard/`: operational React app for CSV upload, profile review, benchmarking, plots, and reports.
+- `notebooks/ML_Project_Selector_Stage_A.ipynb`: reusable-engine walkthrough.
+- `presentation/`: independent static React academic talk. **No CSV upload UI and no API dependency.** Use keyboard arrows/space to navigate and reveal content; `N` toggles speaker notes. Includes bilingual English/Arabic, full screen and print/save-to-PDF.
+- `tp2/`: existing course material; not moved or rewritten.
 
-- **Is:** a transparent benchmark/selection workflow (Stage A): dataset
-  profiling → model-specific pipelines → cross-validated selection on the
-  training part only → one locked-holdout evaluation → honest ranking with
-  ties flagged, top-3 shortlist, generated reports.
-- **Is not:** a meta-learning system. Learning to *predict* the best algorithm
-  from dataset characteristics is a later research stage; the experiment
-  records produced here are designed to feed it later. Anomaly detection is
-  explicitly out of scope for this version.
-
-## Scope (course-aligned only)
-
-| Task | Algorithms | Primary metric |
-|---|---|---|
-| Classification (11) | Logistic Regression, Polynomial LR, Perceptron, MLP, Decision Tree (entropy/gini), Random Forest, KNN, Gaussian Naive Bayes, Linear SVM, RBF SVM | F1-macro |
-| Regression (7) | Simple Linear (BMI), Multiple OLS, Polynomial OLS, Ridge, Lasso, Polynomial+Ridge, Polynomial+Lasso | RMSE |
-| Clustering (3) | K-Means, Hierarchical/Agglomerative, DBSCAN | Silhouette (+ Davies–Bouldin, Calinski–Harabasz, noise ratio) |
-
-Datasets: Breast Cancer Wisconsin and Iris (classification), Diabetes
-(regression), Iris and Wine (clustering) — the bundled datasets from the TPs.
-
-## Method rules
-
-1. All preprocessing (imputation, scaling, polynomial expansion) lives inside
-   a `Pipeline`, fitted on training folds only — never on the full dataset.
-2. Scaling is per family: on for LR/SVM/KNN/MLP/Perceptron/regularized
-   regression/distance clustering; off for trees, Random Forest, Naive Bayes.
-3. Hyperparameters are selected by **mean** cross-validation score (never the
-   best single fold); variability (std, per-fold) is recorded.
-4. The 20% holdout is locked and evaluated once, after all choices are fixed.
-5. No composite score is invented. Close results are flagged as tied.
-6. Every dashboard number comes from a generated experiment record
-   (`presentation/src/data/generated/experiments.json`). Null/failed results
-   are shown as such — nothing is fabricated or illustrative.
-
-## Quick start
+## Local setup
+From `ML-Project-Selector/`:
 
 ```bash
-# 1) Python engine — regenerate all experiment records + reports
-cd ML-Project-Selector
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/run_experiments.py        # writes experiments.json + experiments/reports/*.md
+```
 
-# 2) Dashboard
+Start the API in one terminal:
+```bash
+uvicorn mlselector.api:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+Start dashboard in another terminal:
+```bash
+cd src/dashboard
+npm install
+npm run dev                              # http://127.0.0.1:5173
+```
+Open `http://127.0.0.1:5173`. Upload a CSV, choose task and (for supervised learning) target column, inspect the profile and explicit candidate list, then press **Accept profile & start benchmark**. API docs: `http://127.0.0.1:8000/docs`.
+
+Build/run the deck independently:
+```bash
 cd presentation
 npm install
-npm run dev                              # http://localhost:5173
-npm run build                            # production build in dist/
+npm run dev
+npm run build
 ```
+For static deployment, publish `presentation/dist/`; no API server is needed. To refresh the copied TP2 evidence assets, run `python scripts/prepare_presentation.py` from the project root. If the coursework is elsewhere, set `MLSELECTOR_TP2_DIR` first.
 
-Requires Python ≥ 3.11 and Node ≥ 18. Verified on Python 3.14 /
-scikit-learn 1.9 / Node 24.
+## Evaluation protocol and supported CSV contract
+- Fixed 80/20 holdout (`random_state=42`); supervised model selection/tuning uses 5-fold CV on training rows only. Imputation/scaling are inside model pipelines. The holdout is evaluated once after training-CV choices.
+- Classification primary score: macro F1 (higher is better). Regression primary score: RMSE (lower is better). Clustering: internal silhouette evidence on submitted data; it is not a holdout-generalization estimate.
+- Candidate order comes from `src/mlselector/registry.py`; ranking is by mean training-CV primary metric for supervised tasks and by internal silhouette for clustering. Holdout results are separate and do not determine ranks. Near-ties are flagged using the engine tolerance.
+- CSV parser requires UTF-8, unique named columns, finite numeric target/class labels (classification labels are integer codes), and numeric features. Missing feature values are allowed and median-imputed inside pipelines. Categorical features are rejected rather than silently encoded or dropped. Minimum 20 rows; classification requires at least 5 training examples in every class; polynomial candidates require at most 30 features; clustering is capped at 2,000 rows; uploads are capped at 10 MB by default.
+- Profile → explicitly start benchmark → job status/results/plots/Markdown report. Raw CSV and artifacts remain in configurable local `runtime-data/` and are ignored by git. This prototype has no authentication or cloud persistence; do not expose it publicly as-is.
 
-## Tests
+Environment options: `MLSELECTOR_DB_PATH`, `MLSELECTOR_UPLOAD_DIR`, `MLSELECTOR_MAX_UPLOAD_BYTES`, and `MLSELECTOR_CORS_ORIGINS` (comma-separated). Defaults use local ignored `runtime-data/`.
 
+## Notebook and evidence
+The notebook calls the package functions and uses the TP2 diabetes file; it does not copy the runner implementation. TP2 historical plots/results in the presentation are clearly attributed to `tp2/results/model_comparison.csv`, the dataset/split, and seed. They are a single coursework case study, not selector validation. Data from users is never included in the presentation.
+
+## Verification
 ```bash
-cd ML-Project-Selector
-python -m pytest tests -q
+python -m pytest -q
+cd src/dashboard && npm run build
+cd ../../presentation && npm run build
 ```
+Python tests cover loader validation, profile, job lifecycle, ranking, upload API, and generated evidence paths. Frontends are strict-TypeScript production builds. Run the upload/profile/job/result/report flow locally before relying on larger data.
 
-Tests cover dataset shapes, profiling evidence, pipeline leakage structure
-(scaler inside the pipeline), record validity, backend ranking/ties, and
-reproduction of the TP2 diabetes results.
-
-## Layout
-
-```text
-src/mlselector/
-  data.py        real dataset loaders + fingerprints
-  profiling.py   validation/profiling evidence before training (brief §6)
-  registry.py    course model registry: pipelines, grids, limitations
-  runner.py      leakage-safe CV + locked holdout, one record per run
-  export.py      validated export + backend ranking/ties
-  reporting.py   generated per-dataset reports
-presentation/    Vite + React + TypeScript dashboard (Recharts lazy-loaded)
-experiments/     generated records/reports (regenerable outputs)
-tests/           pytest suite
-```
-
-## Reproducing the TP2 cross-check
-
-Fresh diabetes runs reproduce the committed TP2 results, e.g. Polynomial+Lasso
-test RMSE 51.23 and Simple/BMI RMSE 63.73 (`tp2/results/model_comparison.csv`
-in the parent repository). Run the engine and inspect
-`experiments/reports/diabetes.md`.
+## Scope honesty
+Existing history records can support exploratory descriptions but do not establish generalization to unseen datasets. No selector is trained by `/api/selector/train`; it remains evidence-gated. A valid future Stage-B study requires multiple diverse dataset/task groups, comparable protocols, and dataset-grouped evaluation before fitting or claiming a meta-model.
