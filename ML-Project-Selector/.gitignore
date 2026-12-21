@@ -1,0 +1,21 @@
+# --- Private planning / project-memory markdown (local only, never published) ---
+PROJECT.md
+docs/planning/
+docs/quality/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Node / presentation build output ---
+presentation/node_modules/
+presentation/dist/
+presentation/*.tsbuildinfo
+
+# --- Logs / scratch ---
+*.log
+
+# --- Generated reports (regenerate with scripts/run_experiments.py) ---
+experiments/reports/
