@@ -106,8 +106,12 @@ def _clf_metrics(y_true, y_pred, proba, classes) -> dict:
     return out
 
 
-def run_classification(ds_key: str, model_key: str) -> dict:
-    ds = load_dataset(ds_key)
+def _resolve_dataset(dataset) -> dict:
+    return load_dataset(dataset) if isinstance(dataset, str) else dataset
+
+
+def run_classification(ds_key: str | dict, model_key: str) -> dict:
+    ds = _resolve_dataset(ds_key)
     spec = classification_specs()[model_key]
     rec = _base_record(ds, model_key, spec["label"], "classification")
     rec["preprocessing"] = {"scale": bool(spec["scale"]),
@@ -140,8 +144,8 @@ def run_classification(ds_key: str, model_key: str) -> dict:
             rec["cv"] = {}
             for m in CLF_SCORING:
                 col = f"mean_test_{m}"
-                rec["cv"][m] = {"mean": float(np.mean(cv_res[col])),
-                                "std": float(np.std(cv_res[col]))}
+                rec["cv"][m] = {"mean": float(cv_res[col][search.best_index_]),
+                                "std": float(cv_res[f"std_test_{m}"][search.best_index_])}
             best_idx = int(np.argmax(cv_res["mean_test_f1_macro"]))
             rec["cv"]["f1_macro"]["per_fold"] = [
                 float(cv_res[f"split{i}_test_f1_macro"][best_idx]) for i in range(5)]
@@ -175,8 +179,8 @@ def run_classification(ds_key: str, model_key: str) -> dict:
     return rec
 
 
-def run_regression(ds_key: str, model_key: str) -> dict:
-    ds = load_dataset(ds_key)
+def run_regression(ds_key: str | dict, model_key: str) -> dict:
+    ds = _resolve_dataset(ds_key)
     spec = regression_specs()[model_key]
     rec = _base_record(ds, model_key, spec["label"], "regression")
     rec["preprocessing"] = {"scale": bool(spec["scale"]),
@@ -209,10 +213,9 @@ def run_regression(ds_key: str, model_key: str) -> dict:
             rec["cv"] = {}
             for m, col in [("rmse", "mean_test_rmse"), ("mae", "mean_test_mae"),
                            ("r2", "mean_test_r2")]:
-                vals = cv_res[col]
-                if m in ("rmse", "mae"):
-                    vals = [-float(v) for v in vals]
-                rec["cv"][m] = {"mean": float(np.mean(vals)), "std": float(np.std(vals))}
+                sign = -1 if m in ("rmse", "mae") else 1
+                rec["cv"][m] = {"mean": float(sign * cv_res[col][search.best_index_]),
+                                "std": float(cv_res[f"std_test_{m}"][search.best_index_])}
             best_idx = int(np.argmax(cv_res["mean_test_rmse"]))
             rec["cv"]["rmse"]["per_fold"] = [
                 float(-cv_res[f"split{i}_test_rmse"][best_idx]) for i in range(5)]
@@ -267,8 +270,8 @@ def _cluster_metrics(Xs, labels) -> dict | None:
     return m
 
 
-def run_clustering(ds_key: str, model_key: str) -> dict:
-    ds = load_dataset(ds_key)
+def run_clustering(ds_key: str | dict, model_key: str) -> dict:
+    ds = _resolve_dataset(ds_key)
     _labels = {"kmeans": "KMeans", "agglomerative": "Agglomerative",
                "dbscan": "DBSCAN"}
     rec = _base_record(ds, model_key, _labels.get(model_key, model_key),
