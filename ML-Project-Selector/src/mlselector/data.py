@@ -155,4 +155,47 @@ def load_csv_dataset(path_or_file, *, task: str, target: str | None = None,
             "feature_names": list(feature_frame.columns),
             "feature_dtypes": {k: str(v) for k, v in feature_frame.dtypes.items()},
             "target_name": target, "fingerprint": digest,
-            "n_samples": int(len(frame)), "n_features": int(feature_frame.shape[1])}
+             "n_samples": int(len(frame)), "n_features": int(feature_frame.shape[1])}
+
+
+def infer_csv_decisions(path_or_file, *, max_rows: int = 100_000) -> dict:
+    """Inspect a CSV and return explainable defaults without training a model."""
+    if hasattr(path_or_file, "seek"):
+        position = path_or_file.tell(); raw = path_or_file.read(); path_or_file.seek(position)
+        frame = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig", sep=csv.Sniffer().sniff(
+            raw[:65536].decode("utf-8-sig"), delimiters=",;\t|").delimiter, nrows=max_rows)
+    else:
+        frame = pd.read_csv(path_or_file, encoding="utf-8-sig", nrows=max_rows)
+    columns = list(frame.columns)
+    candidates = []
+    for col in columns:
+        nunique = frame[col].nunique(dropna=True)
+        score = 0.0
+        reason = ""
+        if col.lower() in {"target", "label", "class", "y", "outcome"}:
+            score += 0.65; reason = "name resembles a target column"
+        if nunique <= max(20, int(len(frame) * 0.05)):
+            score += 0.2; reason += "; low cardinality"
+        if nunique == len(frame):
+            score -= 0.35; reason += "; likely identifier"
+        candidates.append((score, col, reason.strip("; ")))
+    candidates.sort(reverse=True)
+    target = candidates[0][1] if candidates and candidates[0][0] >= 0.55 else None
+    confidence = "high" if target and candidates[0][0] >= 0.8 else "medium" if target else "low"
+    if target:
+        y = frame[target]
+        numeric = pd.api.types.is_numeric_dtype(y)
+        task = "classification" if y.nunique() <= max(20, int(len(frame) * .05)) else "regression"
+        reason = "target cardinality and numeric type indicate " + task
+    else:
+        task, reason = "clustering", "no target candidate met the confidence threshold"
+    excluded = [col for col in columns if frame[col].nunique(dropna=True) == len(frame)]
+    question = None if confidence != "low" else "Which column is the target, or should this dataset be clustered?"
+    return {"task": {"value": task, "confidence": confidence, "reason": reason},
+            "target": {"value": target, "confidence": confidence,
+                       "reason": candidates[0][2] if target else reason},
+            "exclude_columns": {"value": excluded, "confidence": "high",
+                                "reason": "unique columns are treated as possible identifiers"},
+            "clarifying_question": question,
+            "leakage_notice": "Leakage detection is heuristic; review warnings before running.",
+            "rows": len(frame), "columns": columns}

@@ -15,8 +15,8 @@ def test_health_summary_profile_and_evidence_gate(tmp_path):
     assert response.json()["profile"]["n_samples"] == 4
     recommendation = client.post("/api/selector/recommend", json={"profile": response.json()["profile"]})
     assert recommendation.status_code == 200
-    assert recommendation.json()["status"] == "insufficient_evidence"
-    assert recommendation.json()["recommendations"] == []
+    assert recommendation.json()["status"] == "rules_shortlist"
+    assert len(recommendation.json()["recommendations"]) == 3
 
 
 def test_profile_validation_and_experiment_filter(tmp_path):

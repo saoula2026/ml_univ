@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .data import load_csv_dataset
+from .data import load_csv_dataset, infer_csv_decisions
 from .export import add_ranking
 from .registry import classification_specs, regression_specs
 from .runner import run_classification, run_regression, run_clustering
@@ -27,7 +27,7 @@ class JobManager:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="benchmark")
         self._lock = threading.Lock()
 
-    def create_job(self, source, filename: str, *, task: str, target: str | None = None,
+    def create_job(self, source, filename: str, *, task: str | None = None, target: str | None = None,
                    models: list[str] | None = None, exclude_columns: list[str] | None = None,
                    auto_start: bool = True) -> dict:
         payload = source.read(self.max_upload_bytes + 1)
@@ -35,8 +35,14 @@ class JobManager:
             raise ValueError(f"CSV exceeds upload size limit ({self.max_upload_bytes} bytes)")
         if not filename.lower().endswith(".csv"):
             raise ValueError("upload must be a .csv file")
+        decisions = infer_csv_decisions(io.BytesIO(payload)) if task is None else None
+        task = task or decisions["task"]["value"]
+        target = target if target is not None else (decisions["target"]["value"] if decisions else None)
+        excluded = exclude_columns if exclude_columns is not None else (decisions["exclude_columns"]["value"] if decisions else [])
+        if decisions and decisions["clarifying_question"]:
+            raise ValueError(decisions["clarifying_question"])
         ds = load_csv_dataset(io.BytesIO(payload), task=task, target=target,
-                              exclude_columns=exclude_columns or [])
+                              exclude_columns=excluded or [])
         if ds["n_samples"] < 20:
             raise ValueError("At least 20 rows are required for the fixed 5-fold / 20% holdout protocol")
         if task == "clustering" and ds["n_samples"] > 2000:
@@ -68,7 +74,7 @@ class JobManager:
         job = {"job_id": job_id, "filename": Path(filename).name, "task": task, "target": target,
                "status": "ready", "created_at": datetime.now(timezone.utc).isoformat(),
                "progress": {"completed": 0, "total": 0}, "dataset_path": str(path),
-               "models": selected, "exclude_columns": exclude_columns or [], "error": None, "results": None,
+                "models": selected, "exclude_columns": excluded or [], "error": None, "results": None,
                "profile": _profile_for(ds), "eligible_models": eligible}
         self.store.save_job(job)
         if auto_start:

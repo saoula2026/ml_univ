@@ -34,11 +34,11 @@ def test_clustering_does_not_accept_a_target(tmp_path):
     assert ds["X"].shape == (3, 2)
 
 
-def test_categorical_features_are_rejected_until_pipeline_encoder_exists(tmp_path):
+def test_categorical_features_are_preserved_for_pipeline_encoder(tmp_path):
     path = tmp_path / "categories.csv"
     path.write_text("color,value,label\nred,1,0\nblue,2,1\nred,3,0\nblue,4,1\n")
-    with pytest.raises(ValueError, match="categorical"):
-        load_csv_dataset(path, task="classification", target="label")
+    dataset = load_csv_dataset(path, task="classification", target="label")
+    assert dataset["feature_dtypes"]["color"] in {"object", "str"}
 
 
 def test_large_input_is_bounded_before_full_read(tmp_path):

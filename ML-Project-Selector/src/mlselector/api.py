@@ -17,6 +17,7 @@ from .meta_selector import recommend, selector_readiness
 from .profiling import profile_dataset
 from .store import Store
 from .jobs import JobManager
+from .data import infer_csv_decisions
 
 
 class ProfileRequest(BaseModel):
@@ -97,7 +98,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"records": store.list_experiments(dataset_key, task)}
 
     @app.post("/api/jobs", status_code=201)
-    async def create_job(file: UploadFile = File(...), task: str = Form(...),
+    async def create_job(file: UploadFile = File(...), task: str | None = Form(None),
                          target: str | None = Form(None), models: str | None = Form(None),
                          exclude_columns: str | None = Form(None)):
         try:
@@ -110,6 +111,19 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         except HTTPException:
             raise
         except ValueError as exc:
+            raise HTTPException(422, detail=str(exc)) from exc
+        finally:
+            await file.close()
+
+    @app.post("/api/inspect-csv")
+    async def inspect_csv(file: UploadFile = File(...)):
+        try:
+            if not (file.filename or "").lower().endswith(".csv"):
+                raise HTTPException(415, detail="Upload must be a .csv file")
+            return infer_csv_decisions(file.file)
+        except HTTPException:
+            raise
+        except (ValueError, UnicodeDecodeError) as exc:
             raise HTTPException(422, detail=str(exc)) from exc
         finally:
             await file.close()

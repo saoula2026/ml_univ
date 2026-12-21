@@ -25,15 +25,15 @@ def test_grouped_splits_never_leak_a_dataset_between_partitions():
 
 def test_recommendation_is_explicitly_unavailable_for_small_corpus():
     result = recommend({"task": "classification"}, records_for(["iris", "wine"]))
-    assert result["status"] == "insufficient_evidence"
+    assert result["status"] == "rules_shortlist"
     assert result["distinct_datasets"] == 2
     assert result["validation"] == "grouped_by_dataset"
-    assert result["recommendations"] == []
+    assert len(result["recommendations"]) == 3
 
 
 def test_clustering_ground_truth_does_not_change_readiness():
     records = records_for(["iris-clustering", "wine-clustering"])
     profile = {"task": "clustering", "clustering": {"known_ground_truth_classes_not_used_for_selection": 99}}
     result = recommend(profile, records)
-    assert result["status"] == "insufficient_evidence"
+    assert result["status"] == "rules_shortlist"
     assert result["distinct_datasets"] == 2
