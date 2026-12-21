@@ -11,3 +11,11 @@ The private brief is present, but the original master prompt is not available ve
 ## D003 — Strengthen holdout test before implementation
 
 The first governance test invokes independent per-model runners and expects them to coordinate a winner. That is not a suitable interface contract: independent calls cannot know the candidate set. Replace this with a batch-orchestrator test, instrument holdout prediction/evaluation calls, and assert exactly one candidate is evaluated, rather than only testing whether metrics were hidden. OLS pedagogical baselines need justified fixed configurations, not meaningless tuning grids.
+
+## D004 — CSV inference is advisory and conservative
+
+CSV task/target inference uses column names, cardinality and uniqueness heuristics only. It is not a trained selector, and it must expose reasons, confidence and a clarification when no target candidate is strong enough. A high-cardinality numeric target can still be misclassified; users can edit inferred task/target before running. Unique fields are suggested as exclusions rather than claimed to be leakage. The current API/UI does not establish robust semantic target identification.
+
+## D005 — Evidence limits presentation scope
+
+The Arabic presentation prioritizes the verified upload → profile → rules shortlist → training CV → winner-only holdout workflow. Where measured and provenance-linked artifacts are not available, visuals are labelled as protocol illustrations and no performance values are invented. This does not satisfy the broader requested algorithm-illustration and experiment-plot deliverables; record them as remaining work instead of filling the page with unsupported visuals.
