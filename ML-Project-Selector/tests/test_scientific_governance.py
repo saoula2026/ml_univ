@@ -12,19 +12,23 @@ def test_only_cv_winner_receives_holdout_metrics():
                "feature_names": ["x1", "x2"], "fingerprint": "governance",
                "n_samples": len(y), "n_features": 2, "target_name": "target"}
 
-    records = [run_regression(dataset, key) for key in ("multiple_linear", "ridge", "lasso")]
+    records = [run_regression(dataset, key, evaluate_holdout=False)
+               for key in ("multiple_linear", "ridge", "lasso")]
 
     assert all(r["cv_primary"] is not None for r in records)
     winner = min(records, key=lambda r: r["cv_primary"]["mean"])
-    holdout_records = [r for r in records if r.get("metrics_holdout") is not None]
-    assert [r["experiment_id"] for r in holdout_records] == [winner["experiment_id"]]
+    assert all("metrics_holdout" not in r for r in records)
+    confirmed = run_regression(dataset, winner["model"]["key"], evaluate_holdout=True)
+    assert confirmed["experiment_id"] == winner["experiment_id"]
+    assert confirmed["holdout_role"] == "final_selected_model"
 
 
 def test_each_meaningful_supervised_model_has_a_governed_search():
     specs = {**classification_specs(), **regression_specs()}
     expected = {"logistic_regression", "poly_logistic_regression", "perceptron", "mlp",
                 "decision_tree_entropy", "decision_tree_gini", "knn", "linear_svm",
-                "rbf_svm", "random_forest", "ridge", "lasso", "poly_ridge", "poly_lasso"}
+                "rbf_svm", "random_forest", "multiple_linear",
+                "poly_ols", "ridge", "lasso", "poly_ridge", "poly_lasso"}
     assert expected <= specs.keys()
     assert all(specs[key].get("param_grid") for key in expected)
 
