@@ -11,6 +11,7 @@ import warnings
 from datetime import datetime, timezone
 
 import numpy as np
+import pandas as pd
 import sklearn
 from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
 from sklearn.metrics import (
@@ -110,7 +111,12 @@ def _resolve_dataset(dataset) -> dict:
     return load_dataset(dataset) if isinstance(dataset, str) else dataset
 
 
-def run_classification(ds_key: str | dict, model_key: str) -> dict:
+def _feature_frame(ds: dict):
+    """Keep column names through sklearn so ColumnTransformer can infer types."""
+    return pd.DataFrame(ds["X"], columns=ds["feature_names"])
+
+
+def run_classification(ds_key: str | dict, model_key: str, *, evaluate_holdout: bool = True) -> dict:
     ds = _resolve_dataset(ds_key)
     spec = classification_specs()[model_key]
     rec = _base_record(ds, model_key, spec["label"], "classification")
@@ -119,7 +125,7 @@ def run_classification(ds_key: str | dict, model_key: str) -> dict:
                                       "standard_scaler" if spec["scale"] else "no_scaling"]
                                      + (["polynomial_features_deg2"]
                                         if model_key == "poly_logistic_regression" else [])}
-    X, y = ds["X"], ds["y"]
+    X, y = _feature_frame(ds), ds["y"]
     Xtr, Xte, ytr, yte = train_test_split(
         X, y, test_size=0.20, random_state=SEED, stratify=y)
     rec["validation"] = {"strategy": "StratifiedKFold(5, shuffled) on train only; "
@@ -167,19 +173,22 @@ def run_classification(ds_key: str | dict, model_key: str) -> dict:
         return rec
     search_s = time.perf_counter() - t0
     t1 = time.perf_counter()
-    y_pred = final.predict(Xte)
-    proba = final.predict_proba(Xte) if hasattr(final, "predict_proba") else None
-    predict_s = time.perf_counter() - t1
-    rec["metrics_holdout"] = _clf_metrics(yte, y_pred, proba, classes=np.unique(y))
-    rec["primary_score"] = rec["metrics_holdout"]["f1_macro"]
+    predict_s = 0.0
+    if evaluate_holdout:
+        y_pred = final.predict(Xte)
+        proba = final.predict_proba(Xte) if hasattr(final, "predict_proba") else None
+        predict_s = time.perf_counter() - t1
+        rec["metrics_holdout"] = _clf_metrics(yte, y_pred, proba, classes=np.unique(y))
+        rec["holdout_role"] = "final_selected_model"
     rec["cv_primary"] = {"metric": "f1_macro", "mean": rec["cv"]["f1_macro"]["mean"],
                          "std": rec["cv"]["f1_macro"]["std"]}
+    rec["primary_score"] = rec["cv_primary"]["mean"]
     rec["execution"] = {"search_and_fit_seconds": round(search_s, 3),
                         "predict_seconds": round(predict_s, 4)}
     return rec
 
 
-def run_regression(ds_key: str | dict, model_key: str) -> dict:
+def run_regression(ds_key: str | dict, model_key: str, *, evaluate_holdout: bool = True) -> dict:
     ds = _resolve_dataset(ds_key)
     spec = regression_specs()[model_key]
     rec = _base_record(ds, model_key, spec["label"], "regression")
@@ -190,7 +199,7 @@ def run_regression(ds_key: str | dict, model_key: str) -> dict:
                                       if model_key.startswith("poly") else []) +
                                      (["select_bmi_only"]
                                       if model_key == "simple_bmi" else [])}
-    X, y = ds["X"], ds["y"].astype(float)
+    X, y = _feature_frame(ds), ds["y"].astype(float)
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.20, random_state=SEED)
     rec["validation"] = {"strategy": "KFold(5, shuffled, seed fixed) on train only; "
                                      "locked 20% holdout evaluated once",
@@ -241,16 +250,19 @@ def run_regression(ds_key: str | dict, model_key: str) -> dict:
         return rec
     search_s = time.perf_counter() - t0
     t1 = time.perf_counter()
-    y_pred = final.predict(Xte)
-    predict_s = time.perf_counter() - t1
-    rec["metrics_holdout"] = {
-        "mae": float(mean_absolute_error(yte, y_pred)),
-        "rmse": float(np.sqrt(mean_squared_error(yte, y_pred))),
-        "r2": float(r2_score(yte, y_pred)),
-    }
-    rec["primary_score"] = rec["metrics_holdout"]["rmse"]  # lower is better
+    predict_s = 0.0
+    if evaluate_holdout:
+        y_pred = final.predict(Xte)
+        predict_s = time.perf_counter() - t1
+        rec["metrics_holdout"] = {
+            "mae": float(mean_absolute_error(yte, y_pred)),
+            "rmse": float(np.sqrt(mean_squared_error(yte, y_pred))),
+            "r2": float(r2_score(yte, y_pred)),
+        }
+        rec["holdout_role"] = "final_selected_model"
     rec["cv_primary"] = {"metric": "rmse", "mean": rec["cv"]["rmse"]["mean"],
                          "std": rec["cv"]["rmse"]["std"]}
+    rec["primary_score"] = rec["cv_primary"]["mean"]  # lower is better
     rec["execution"] = {"search_and_fit_seconds": round(search_s, 3),
                         "predict_seconds": round(predict_s, 4)}
     return rec

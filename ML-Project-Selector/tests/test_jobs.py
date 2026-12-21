@@ -14,7 +14,9 @@ def test_job_manager_runs_csv_regression_and_persists_results(tmp_path):
     assert job["status"] == "succeeded"
     results = manager.results(job["job_id"])
     assert len(results["records"]) == 3
-    assert all("metrics_holdout" in record for record in results["records"])
+    assert sum("metrics_holdout" in record for record in results["records"]) == 1
+    assert all("metrics_holdout" not in record or record["holdout_role"] == "final_selected_model"
+               for record in results["records"])
     assert results["top3"]
 
 

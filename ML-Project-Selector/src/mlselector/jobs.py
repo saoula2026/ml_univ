@@ -124,9 +124,9 @@ class JobManager:
             for model_key in keys:
                 try:
                     if ds["task"] == "classification":
-                        records.append(run_classification(ds, model_key))
+                        records.append(run_classification(ds, model_key, evaluate_holdout=False))
                     elif ds["task"] == "regression":
-                        records.append(run_regression(ds, model_key))
+                        records.append(run_regression(ds, model_key, evaluate_holdout=False))
                     else:
                         records.append(run_clustering(ds, model_key))
                 except Exception as exc:
@@ -139,6 +139,19 @@ class JobManager:
             top3 = add_ranking(records)
             if not any(r["status"] == "ok" for r in records):
                 raise RuntimeError("All candidate models failed: " + "; ".join(str(r.get("error")) for r in records))
+            # Holdout is a confirmation stage, never a candidate-selection input.
+            winner_id = top3[ds["key"]][0]
+            winner = next(r for r in records if r["experiment_id"] == winner_id)
+            winner_key = winner["model"]["key"]
+            if ds["task"] == "classification":
+                confirmed = run_classification(ds, winner_key, evaluate_holdout=True)
+            elif ds["task"] == "regression":
+                confirmed = run_regression(ds, winner_key, evaluate_holdout=True)
+            else:
+                confirmed = winner
+            confirmed["rank"] = 1
+            confirmed["tied_with_best"] = winner.get("tied_with_best", False)
+            records = [confirmed if r["experiment_id"] == winner_id else r for r in records]
             plots_dir = self.upload_dir / job_id / "plots"
             plots_dir.mkdir(parents=True, exist_ok=True)
             plots = _generate_plots(ds, records, plots_dir)

@@ -7,9 +7,13 @@ TP3's scale-once-before-CV pattern.
 """
 from __future__ import annotations
 
+import numpy as np
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler, PolynomialFeatures
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures, OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import FeatureUnion
 from sklearn.impute import SimpleImputer
+from sklearn.compose import make_column_selector
 from sklearn.linear_model import (
     LogisticRegression, Perceptron, LinearRegression, Ridge, Lasso,
 )
@@ -24,7 +28,15 @@ SEED = 42
 
 
 def _pipe(steps: list) -> Pipeline:
-    return Pipeline([("imputer", SimpleImputer(strategy="median"))] + steps)
+    preprocess = ColumnTransformer([
+        ("numeric", Pipeline([("imputer", SimpleImputer(strategy="median"))]),
+         make_column_selector(dtype_include=np.number)),
+        ("categorical", Pipeline([
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]), make_column_selector(dtype_exclude=np.number)),
+    ], remainder="drop")
+    return Pipeline([("imputer", preprocess)] + steps)
 
 
 def _scaled(estimator, name="model"):
@@ -49,24 +61,33 @@ def classification_specs() -> dict[str, dict]:
     return {
         "logistic_regression": {
             "label": "Logistic Regression", "scale": True,
-            "build": lambda: _scaled(LogisticRegression(max_iter=1000, random_state=SEED))},
+            "build": lambda: _scaled(LogisticRegression(max_iter=1000, random_state=SEED)),
+            "param_grid": {"model__C": [0.1, 1.0, 10.0]}},
         "poly_logistic_regression": {
             "label": "Polynomial Logistic Regression", "scale": True,
-            "build": lambda: _poly(LogisticRegression(max_iter=1000, random_state=SEED))},
+            "build": lambda: _poly(LogisticRegression(max_iter=1000, random_state=SEED)),
+            "param_grid": {"model__C": [0.1, 1.0, 10.0]}},
         "perceptron": {
             "label": "Perceptron", "scale": True,
-            "build": lambda: _scaled(Perceptron(max_iter=1000, tol=1e-3, random_state=SEED))},
+            "build": lambda: _scaled(Perceptron(max_iter=1000, tol=1e-3, random_state=SEED)),
+            "param_grid": {"model__alpha": [0.0001, 0.001, 0.01]}},
         "mlp": {
             "label": "Multi-Layer Perceptron", "scale": True,
-            "build": lambda: _scaled(MLPClassifier(max_iter=1000, random_state=SEED))},
+            "build": lambda: _scaled(MLPClassifier(max_iter=1000, random_state=SEED)),
+            "param_grid": {"model__hidden_layer_sizes": [(20,), (50,)],
+                           "model__alpha": [0.0001, 0.01]}},
         "decision_tree_entropy": {
             "label": "Decision Tree (entropy)", "scale": False,
             "build": lambda: _plain(DecisionTreeClassifier(
-                criterion="entropy", max_depth=3, random_state=SEED))},
+                criterion="entropy", max_depth=3, random_state=SEED)),
+            "param_grid": {"model__max_depth": [2, 3, 5, None],
+                           "model__min_samples_leaf": [1, 2]}},
         "decision_tree_gini": {
             "label": "Decision Tree (gini)", "scale": False,
             "build": lambda: _plain(DecisionTreeClassifier(
-                criterion="gini", max_depth=3, random_state=SEED))},
+                criterion="gini", max_depth=3, random_state=SEED)),
+            "param_grid": {"model__max_depth": [2, 3, 5, None],
+                           "model__min_samples_leaf": [1, 2]}},
         "random_forest": {
             "label": "Random Forest", "scale": False,
             "build": lambda: _plain(RandomForestClassifier(random_state=SEED)),
@@ -75,13 +96,17 @@ def classification_specs() -> dict[str, dict]:
                            "model__min_samples_leaf": [1, 2]}},
         "knn": {
             "label": "K-Nearest Neighbors", "scale": True,
-            "build": lambda: _scaled(KNeighborsClassifier())},
+            "build": lambda: _scaled(KNeighborsClassifier()),
+            "param_grid": {"model__n_neighbors": [3, 5, 7],
+                           "model__weights": ["uniform", "distance"]}},
         "gaussian_nb": {
             "label": "Gaussian Naive Bayes", "scale": False,
-            "build": lambda: _plain(GaussianNB())},
+            "build": lambda: _plain(GaussianNB()),
+            "param_grid": {"model__var_smoothing": [1e-11, 1e-9, 1e-7]}},
         "linear_svm": {
             "label": "Linear SVM", "scale": True,
-            "build": lambda: _scaled(SVC(kernel="linear", probability=True, random_state=SEED))},
+            "build": lambda: _scaled(SVC(kernel="linear", probability=True, random_state=SEED)),
+            "param_grid": {"model__C": [0.1, 1.0, 10.0]}},
         "rbf_svm": {
             "label": "RBF SVM", "scale": True,
             "build": lambda: _scaled(SVC(kernel="rbf", probability=True, random_state=SEED)),
@@ -96,7 +121,8 @@ def _bmi_only(estimator):
     selection happens INSIDE the pipeline, fitted per fold."""
     from sklearn.preprocessing import FunctionTransformer
     return _pipe([
-        ("select_bmi", FunctionTransformer(lambda X: X[:, [2]], validate=False)),
+        ("select_bmi", FunctionTransformer(
+            lambda X: X.iloc[:, [2]] if hasattr(X, "iloc") else X[:, [2]], validate=False)),
         ("regressor", estimator)])
 
 
@@ -107,10 +133,12 @@ def regression_specs() -> dict[str, dict]:
             "build": lambda: _bmi_only(LinearRegression())},
         "multiple_linear": {
             "label": "Multiple Linear Regression (OLS)", "scale": False,
-            "build": lambda: _plain(LinearRegression(), "regressor")},
+            "build": lambda: _plain(LinearRegression(), "regressor"),
+            "param_grid": {"regressor__fit_intercept": [True, False]}},
         "poly_ols": {
             "label": "Polynomial Regression deg2 (OLS)", "scale": True,
-            "build": lambda: _poly(LinearRegression())},
+            "build": lambda: _poly(LinearRegression()),
+            "param_grid": {"linear_model__fit_intercept": [True, False]}},
         "ridge": {
             "label": "Ridge (L2)", "scale": True,
             "build": lambda: _scaled(Ridge()),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import csv
+import io
 from pathlib import Path
 import pandas as pd
 import numpy as np
@@ -69,16 +70,27 @@ def load_csv_dataset(path_or_file, *, task: str, target: str | None = None,
     try:
         if hasattr(path_or_file, "seek"):
             position = path_or_file.tell()
-            header = next(csv.reader([path_or_file.readline().decode("utf-8-sig").rstrip("\r\n")]))
+            raw = path_or_file.read()
             path_or_file.seek(position)
+            sample = raw[:65536].decode("utf-8-sig")
+            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+            read_source = io.BytesIO(raw)
         else:
-            with open(path_or_file, "r", encoding="utf-8-sig", newline="") as stream:
-                header = next(csv.reader(stream), [])
+            with open(path_or_file, "rb") as raw_file:
+                raw = raw_file.read(65536)
+            sample = raw.decode("utf-8-sig")
+            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+            read_source = path_or_file
+        if hasattr(path_or_file, "seek"):
+            header = next(csv.reader([sample.splitlines()[0]], dialect))
+        else:
+            header = next(csv.reader([sample.splitlines()[0]], dialect), [])
         if len(header) != len(set(header)):
             raise ValueError("CSV contains duplicate column names")
         if any(not name.strip() for name in header):
             raise ValueError("CSV contains empty column names")
-        frame = pd.read_csv(path_or_file, encoding="utf-8-sig", nrows=max_rows + 1)
+        frame = pd.read_csv(read_source, encoding="utf-8-sig", sep=dialect.delimiter,
+                            nrows=max_rows + 1)
     except ValueError:
         raise
     except UnicodeDecodeError as exc:
@@ -129,16 +141,18 @@ def load_csv_dataset(path_or_file, *, task: str, target: str | None = None,
     if task == "classification" and not np.equal(y, np.floor(y)).all():
         raise ValueError("classification target must contain integer class labels")
     categorical = list(feature_frame.select_dtypes(exclude="number").columns)
-    if categorical:
-        raise ValueError(f"categorical features are not supported by current course pipelines: {categorical}")
     if task == "regression" and y.nunique() < 2:
         raise ValueError("regression target must contain at least two distinct values")
     fingerprint_payload = pd.util.hash_pandas_object(frame, index=False).to_numpy(dtype="uint64").tobytes()
     digest = hashlib.sha256(repr((task, target, list(feature_frame.columns))).encode() + fingerprint_payload).hexdigest()[:16]
+    matrix = feature_frame.to_numpy(dtype=object)
+    if not categorical:
+        matrix = matrix.astype(float)
     return {"key": Path(getattr(path_or_file, "name", "uploaded.csv")).stem,
             "label": Path(getattr(path_or_file, "name", "uploaded.csv")).name,
-            "task": task, "X": feature_frame.to_numpy(dtype=float), "y": None if y is None else y.to_numpy(),
-            "y_labels": None, "feature_names": list(feature_frame.columns),
+            "task": task, "X": feature_frame.copy() if categorical else matrix,
+            "y": None if y is None else y.to_numpy(), "y_labels": None,
+            "feature_names": list(feature_frame.columns),
             "feature_dtypes": {k: str(v) for k, v in feature_frame.dtypes.items()},
             "target_name": target, "fingerprint": digest,
             "n_samples": int(len(frame)), "n_features": int(feature_frame.shape[1])}

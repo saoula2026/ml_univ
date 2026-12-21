@@ -56,7 +56,7 @@ def test_simple_bmi_regression():
     rec = run_regression("diabetes", "simple_bmi")
     validate_record(rec)
     assert rec["status"] == "ok"
-    assert rec["search_space"] == {}  # no grid for the univariate baseline
+    assert rec["search_space"] == {}  # fixed educational baseline
     assert "select_bmi_only" in rec["preprocessing"]["steps"]
     assert rec["cv_primary"]["metric"] == "rmse"
 
