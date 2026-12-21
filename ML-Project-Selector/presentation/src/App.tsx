@@ -1,55 +1,27 @@
+import {useEffect, useState} from "react";
 import "./styles.css";
+import {Lesson,lessons} from "./Lessons";
 
-const stages = [
-  ["01", "ملف البيانات", "Dataset", "blue"],
-  ["02", "ملامح قابلة للفحص", "Profile", "violet"],
-  ["03", "ثلاثة مرشحين", "Rules shortlist", "amber"],
-  ["04", "اختيار بالتحقق المتقاطع", "Training CV", "violet"],
-  ["05", "تقييم نهائي للفائز فقط", "Winner holdout", "green"],
-];
+const text = {
+  en:{title:"From data to a defensible decision.",sub:"A governed experiment, not a universal algorithm oracle.",chapter:"THE EXPERIMENTAL WORKFLOW",note:"Protocol illustration · not measured results. Training-only rules apply after the split, not to schema inspection.",rule:"Rules suggest. CV selects. Holdout confirms.",body:"Inspect the table, make assumptions explicit, then separate model selection from final confirmation.",steps:["Inspect CSV","Review assumptions","Compare training CV","Confirm winner"],detail:["Schema · missingness · target","Task · exclusions · confidence","Fold-local transformations","One protected holdout evaluation"]},
+  ar:{title:"من البيانات إلى قرار يمكن تبريره.",sub:"تجربة منضبطة، لا وصفة عامة لاختيار كل خوارزمية.",chapter:"سير عمل التجربة",note:"رسم للبروتوكول · ليس نتائج مقاسة. قيد التدريب يبدأ بعد التقسيم، ولا يشمل مجرد فحص الأعمدة.",rule:"القواعد تقترح. CV يختار. Holdout يؤكد.",body:"افحص الجدول، وضّح الافتراضات، ثم افصل اختيار النموذج عن تأكيد أدائه النهائي.",steps:["فحص CSV","مراجعة الافتراضات","مقارنة CV للتدريب","تأكيد الفائز"],detail:["الأعمدة · القيم المفقودة · الهدف","المهمة · الاستبعاد · الثقة","تحويلات داخل طيات التدريب","تقييم واحد على Holdout محمي"]}
+};
 
-function Workflow() {
-  return <div className="flow" aria-label="مسار التجربة من ملف البيانات إلى تقييم الفائز">
-    {stages.map(([num, ar, en, color], i) => <div className={`flow-step ${color}`} key={num}>
-      <span className="flow-num">{num}</span><div><strong>{ar}</strong><small>{en}</small></div>
-      {i < stages.length - 1 && <span className="connector" aria-hidden="true">↓</span>}
-    </div>)}
-  </div>;
+function Workflow({ar}:{ar:boolean}){
+  const c=text[ar?"ar":"en"];
+  return <div className="workflow-visual"><div className="flow-track">{c.steps.map((s,i)=><div className={`flow-node node-${i}`} key={s}><span className="node-index">0{i+1}</span><strong>{s}</strong><p>{c.detail[i]}</p>{i<3&&<span className="flow-arrow" aria-hidden="true">{ar?"←":"→"}</span>}</div>)}</div><div className="workflow-lanes"><div className="training-lane"><span>TRAINING EVIDENCE</span><strong>{ar?"ملاءمة التحويلات + ضبط المعلمات + ترتيب CV":"Fit transformations + tune parameters + rank by CV"}</strong></div><div className="holdout-lane"><span>FINAL CONFIRMATION</span><strong>{ar?"الفائز فقط":"Winner only"}</strong></div></div><p className="diagram-caption">{c.note}</p></div>;
 }
 
-function EvidenceSketch() {
-  return <div className="evidence-sketch" role="img" aria-label="ثلاثة مرشحين تقارنهم درجات CV، ثم يصل فائز واحد إلى holdout">
-    <div className="candidate"><span>مرشح أ</span><i style={{ width: "72%" }}/></div>
-    <div className="candidate"><span>مرشح ب</span><i style={{ width: "88%" }}/></div>
-    <div className="candidate"><span>مرشح ج</span><i style={{ width: "65%" }}/></div>
-    <div className="cv-bracket">مقارنة CV على بيانات التدريب</div>
-    <div className="winner-line"><b>الفائز وفق CV</b><span>→</span><b className="holdout">Holdout مرة واحدة</b></div>
-    <p>رسم توضيحي للبروتوكول — لا يعرض نتائج نموذج</p>
-  </div>;
-}
-
-export default function App() {
-  return <main className="page" dir="rtl" lang="ar">
-    <header className="masthead"><span>مشروع جامعي · تعلم آلي</span><span>مسار منهجي قابل للمراجعة</span></header>
-    <section className="hero">
-      <div><p className="kicker">اختيار الخوارزمية يبدأ من طريقة التقييم</p>
-        <h1>من ملف البيانات<br/>إلى قرار يمكن تبريره</h1>
-        <p className="lede">سير عمل يقارن خوارزميات المقرر على دليل التدريب، ويحمي مجموعة الاختبار حتى تثبيت الفائز.</p>
-      </div>
-      <div className="hero-rule"><span>قاعدة الحوكمة</span><strong>لا يرى الخاسرون<br/>نتيجة الاختبار النهائي</strong></div>
-    </section>
-    <section className="workflow-section">
-      <div className="section-heading"><span>01 / المسار</span><h2>كل مرحلة تترك دليلاً للمرحلة التالية</h2></div>
-      <Workflow />
-    </section>
-    <section className="decision-section">
-      <div className="section-heading"><span>02 / الاختيار</span><h2>القواعد تقترح؛ CV يقرر</h2></div>
-      <div className="decision-grid"><div><p>ملامح الجدول — مثل عدد الصفوف والأعمدة وتوازن الفئات — توجه shortlist صغيرة مع سبب مكتوب.</p><p>بعدها تُضبط المرشحات على folds التدريب فقط. متوسط CV هو أداة الاختيار؛ holdout ليس أداة ترتيب.</p><p className="caveat">القواعد شفافة لكنها ليست متعلّماً عاماً، والاقتراح ليس ضماناً للأداء.</p></div><EvidenceSketch /></div>
-    </section>
-    <section className="scope-section">
-      <div className="section-heading"><span>03 / الحدود</span><h2>ما الذي تقوله النتيجة؟ وما الذي لا تقوله؟</h2></div>
-      <div className="scope-columns"><article><b className="scope-mark green-mark">ضمن النطاق</b><p>تصنيف وانحدار بإجراءات تحقق محددة؛ وتجميع بأدلة داخلية مع فصل نقاط الضجيج.</p></article><article><b className="scope-mark red-mark">ليس ادعاءً</b><p>لا يوجد نموذج meta-learning متدرّب، ولا ضمان تعميم على جداول لم تُختبر.</p></article><article><b className="scope-mark amber-mark">حدّ عملي</b><p>استنتاج المهمة والهدف آلياً heuristic؛ تُعرض الثقة والسبب قبل التشغيل.</p></article></div>
-    </section>
-    <footer className="endnote"><span>Stage A</span><p>قيمة التجربة في وضوح الدليل وحدوده، لا في وعدٍ أكبر من البيانات.</p></footer>
-  </main>;
+export default function App(){
+  const [ar,setAr]=useState(true),[dark,setDark]=useState(false),[index,setIndex]=useState(0),[full,setFull]=useState(false);
+  const count=lessons.length+1,c=text[ar?"ar":"en"];
+  useEffect(()=>{
+    function key(e:KeyboardEvent){if((e.target as HTMLElement).matches("input,select,textarea,button"))return;if(e.key==="ArrowRight"){e.preventDefault();setIndex(i=>Math.min(count-1,i+1))}if(e.key==="ArrowLeft"){e.preventDefault();setIndex(i=>Math.max(0,i-1))}}
+    function change(){setFull(!!document.fullscreenElement)}
+    window.addEventListener("keydown",key);document.addEventListener("fullscreenchange",change);
+    return()=>{window.removeEventListener("keydown",key);document.removeEventListener("fullscreenchange",change)};
+  },[count]);
+  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{setFull(false)}}
+  const lesson=index>0?lessons[index-1]:null;
+  return <div className="deck" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"} data-theme={dark?"dark":"light"}><header className="deck-top"><a className="deck-brand" href="/" dir="ltr">ml<span> / </span>selector</a><span className="deck-context">{ar?"عرض منهجي · تعلم آلي":"METHODS DECK · MACHINE LEARNING"}</span><div className="deck-controls"><button onClick={()=>setAr(false)} aria-pressed={!ar}>EN</button><button onClick={()=>setAr(true)} aria-pressed={ar}>AR</button><button aria-label="Toggle theme" onClick={()=>setDark(!dark)}>{dark?(ar?"فاتح":"Light"):(ar?"داكن":"Dark")}</button><button aria-label="Toggle fullscreen" onClick={fullscreen}>{full?"↙":"⛶"}</button></div></header><main className="slide"><div className="slide-heading"><p className="eyebrow">{String(index+1).padStart(2,"0")} / {lesson?(ar?lesson[1]:lesson[0]):c.chapter}</p>{lesson?<><h1>{ar?lesson[1]:lesson[0]}</h1><p className="slide-lede">{ar?lesson[3]:lesson[2]}</p></>:<><h1>{c.title}</h1><p className="slide-lede">{c.sub}</p></>}</div>{lesson?<Lesson index={index} ar={ar}/>:<><Workflow ar={ar}/><div className="takeaway"><span>{ar?"الفكرة الأساسية":"THE KEY IDEA"}</span><strong>{c.rule}</strong><p>{c.body}</p></div></>}</main><footer className="deck-footer"><div className="slide-navigation"><button aria-label="Previous slide" disabled={index===0} onClick={()=>setIndex(i=>i-1)}>←</button><span dir="ltr">{String(index+1).padStart(2,"0")} / {String(count).padStart(2,"0")}</span><button aria-label="Next slide" disabled={index===count-1} onClick={()=>setIndex(i=>i+1)}>→</button></div><p>{ar?"مشروع جامعي · قواعد شفافة · لا محدد متعلّم":"UNIVERSITY PROJECT · TRANSPARENT RULES · NO LEARNED SELECTOR"}</p><span className="keyboard-hint">← → {ar?"للتنقل":"to navigate"}</span></footer></div>;
 }
