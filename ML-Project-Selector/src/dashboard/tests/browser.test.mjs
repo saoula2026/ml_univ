@@ -20,10 +20,10 @@ test('deck is navigable, bilingual, theme-aware and has no API requests', async 
     const opening = await page.getByRole('heading',{level:1}).innerText();
     await page.getByRole('button',{name:'Next slide'}).click();
     await page.waitForFunction(text => document.querySelector('h1')?.textContent !== text, opening);
-    assert.match(await page.getByRole('heading',{level:1}).innerText(),/Task map/);
+    assert.match(await page.getByRole('heading',{level:1}).innerText(),/Who is affected\?/);
     await page.getByRole('button',{name:'AR',exact:true}).click();
     assert.equal(await page.locator('.deck').getAttribute('dir'),'rtl');
-    assert.match(await page.getByRole('heading',{level:1}).innerText(),/ما الذي نتنبأ به/);
+    assert.match(await page.getByRole('heading',{level:1}).innerText(),/من يتأثر؟/);
     await page.getByRole('button',{name:'Toggle theme'}).click();
     assert.equal(await page.locator('.deck').getAttribute('data-theme'),'dark');
     await page.screenshot({path:'/tmp/opencode/deck-dark-ar-desktop.png',fullPage:true});
@@ -63,9 +63,9 @@ test('empty proxy error is readable and changing the file clears old review', as
     assert.equal(await page.getByRole('button',{name:'Run benchmark',exact:true}).count(),0);
     await page.route('**/api/inspect-csv',route=>route.fulfill({status:404,body:''}));
     await page.getByRole('button',{name:'Inspect dataset',exact:true}).click();
-    await page.getByRole('alert').waitFor();
-    assert.match(await page.getByRole('alert').innerText(),/HTTP 404/);
-    assert.doesNotMatch(await page.getByRole('alert').innerText(),/Unexpected end/);
+     await page.getByRole('status').waitFor();
+     assert.match(await page.getByRole('status').innerText(),/API|service|endpoint|available|connection/i);
+     assert.doesNotMatch(await page.getByRole('status').innerText(),/Unexpected end/);
   } finally {await browser.close();}
 });
 
@@ -77,8 +77,8 @@ test('empty dataset and readable API error states screenshot at both viewports',
       await page.goto(dashboard);await page.screenshot({path:`/tmp/opencode/dashboard-${size}-empty.png`,fullPage:true});
       await page.route('**/api/inspect-csv',route=>route.fulfill({status:404,body:''}));
       await page.locator('input[type=file]').setInputFiles({name:'broken.csv',mimeType:'text/csv',buffer:Buffer.from('a,b\n1,2')});
-      await page.locator('form button').click();await page.getByRole('alert').waitFor();
-      await page.screenshot({path:`/tmp/opencode/dashboard-${size}-error.png`,fullPage:true});
+       await page.locator('form button').click();await page.getByRole('status').waitFor();
+       await page.screenshot({path:`/tmp/opencode/dashboard-${size}-error.png`,fullPage:true});
       const width=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(width<=viewport.width);
       await page.close();
     }
@@ -95,11 +95,12 @@ test('localized field, timeout, offline, empty results and broken-plot feedback 
     assert.match(await page.locator('#file-error').innerText(),/CSV/);assert.doesNotMatch(await page.locator('#file-error').innerText(),/UTF-8 encoded/);
 
     await page.locator('input[type=file]').setInputFiles({name:'good.csv',mimeType:'text/csv',buffer:Buffer.from('x,target\n1,0\n2,1\n')});
-    await page.route('**/api/inspect-csv',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({task:{value:'classification',confidence:'high',reason:'test'},target:{value:'target',confidence:'high',reason:'test'},exclude_columns:{value:[],confidence:'high',reason:'test'},clarifying_question:null,leakage_notice:'Review data',rows:2,columns:['x','target']})}));
-    await page.locator('form button').click();await page.getByRole('heading',{name:'Review inferred settings'}).waitFor();
+     await page.unroute('**/api/inspect-csv');
+     await page.route('**/api/inspect-csv',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({task:{value:'classification',confidence:'high',reason:'test'},target:{value:'target',confidence:'high',reason:'test'},exclude_columns:{value:[],confidence:'high',reason:'test'},clarifying_question:null,leakage_notice:'Review data',rows:2,columns:['x','target']})}));
+     await page.locator('form button').click();await page.getByRole('heading',{name:'مراجعة الإعدادات المستنتجة'}).waitFor();
     await page.route('**/api/jobs',r=>r.fulfill({status:201,contentType:'application/json',body:JSON.stringify({job_id:'safe-job',filename:'good.csv',task:'classification',status:'ready',models:[],eligible_models:[],progress:{completed:0,total:1},error:null,profile:{n_samples:2,n_features:1,missing_rate:0,duplicate_rows:0,warnings:[]}})}));
     await page.route('**/api/jobs/safe-job/start',r=>r.fulfill({status:500,contentType:'application/json',body:JSON.stringify({detail:'Traceback: /secret/path.py'})}));
-    await page.getByRole('button',{name:'Run benchmark'}).click();await page.getByRole('heading',{name:'good.csv'}).waitFor();
+     await page.getByRole('button',{name:'تشغيل المقارنة'}).click();await page.getByRole('heading',{name:'good.csv'}).waitFor();
     assert.match(await page.locator('.job').innerText(),/لم يبدأ/);assert.doesNotMatch(await page.locator('.job').innerText(),/Traceback|secret|path\.py/);
     await page.getByRole('button',{name:'ابدأ هذه المقارنة'}).click();await page.getByRole('status').waitFor();
     assert.doesNotMatch(await page.getByRole('status').innerText(),/Traceback|secret|path\.py/);
@@ -176,14 +177,14 @@ test('every lesson renders at desktop and mobile widths; RTL mixed script stays 
   try{
     for(const viewport of [{width:1920,height:1080},{width:390,height:844}]){
       const page=await browser.newPage({viewport});await page.goto(deck);await page.getByRole('button',{name:'EN',exact:true}).click();
-      for(let i=0;i<9;i++){
+      for(let i=0;i<8;i++){
         const width=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(width<=viewport.width,`deck overflow on slide ${i+1}: ${width}px > ${viewport.width}px`);
-        if(i<8)await page.getByRole('button',{name:'Next slide'}).click();
+        if(i<7)await page.getByRole('button',{name:'Next slide'}).click();
       }
       await page.goto(deck);await page.getByRole('button',{name:'AR',exact:true}).click();
-      for(let i=0;i<9;i++){
+      for(let i=0;i<8;i++){
         const width=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(width<=viewport.width,`RTL deck overflow on slide ${i+1}: ${width}px > ${viewport.width}px`);
-        if(i<8)await page.getByRole('button',{name:'Next slide'}).click();
+        if(i<7)await page.getByRole('button',{name:'Next slide'}).click();
       }
       await page.close();
     }

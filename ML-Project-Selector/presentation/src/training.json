@@ -1,0 +1,30 @@
+[
+  [
+    "Linear \u00b7 BMI",
+    62.08
+  ],
+  [
+    "OLS",
+    53.56
+  ],
+  [
+    "Polynomial OLS",
+    48.92
+  ],
+  [
+    "Ridge",
+    53.81
+  ],
+  [
+    "Lasso",
+    54.15
+  ],
+  [
+    "Polynomial Ridge",
+    51.66
+  ],
+  [
+    "Polynomial Lasso",
+    53.95
+  ]
+]

@@ -1,5 +1,8 @@
 import {AppError} from "./errors.ts";
 
+const API_BASE = (import.meta.env?.VITE_API_URL || "").replace(/\/+$/, "");
+export const apiPath = (path: string, base = API_BASE) => /^https?:\/\//.test(path) ? path : `${base}${path}`;
+
 function classifyDetail(status: number, body: unknown, path: string): AppError {
   if (status === 404) return new AppError("notFound", undefined, {status, path, body});
   if (status === 422) {
@@ -23,7 +26,7 @@ export async function request<T>(path: string, init?: RequestInit & {timeoutMs?:
   requestInit.signal?.addEventListener("abort", onAbort, {once: true});
   let res: Response;
   try {
-    res = await fetch(path, {...requestInit, signal: controller.signal});
+    res = await fetch(apiPath(path), {...requestInit, signal: controller.signal});
     const text = await res.text();
     let body: unknown;
     try { body = JSON.parse(text); } catch { body = undefined; }

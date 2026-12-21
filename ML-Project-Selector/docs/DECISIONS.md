@@ -19,3 +19,7 @@ CSV task/target inference uses column names, cardinality and uniqueness heuristi
 ## D005 — Evidence limits presentation scope
 
 The Arabic presentation prioritizes the verified upload → profile → rules shortlist → training CV → winner-only holdout workflow. Where measured and provenance-linked artifacts are not available, visuals are labelled as protocol illustrations and no performance values are invented. This does not satisfy the broader requested algorithm-illustration and experiment-plot deliverables; record them as remaining work instead of filling the page with unsupported visuals.
+
+## D006 — Deployment boundary for independent frontends
+
+The deck remains a static offline React/Vite application with no API URL. The dashboard compiles `VITE_API_URL` into its production build and uses the Vite proxy only for local development. Both deployments use their own directory as the Vercel root; production API availability is not claimed until a live API is configured and exercised. Preserve the local `reference/bolt-slides` checkout, but exclude it from source control.

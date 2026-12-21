@@ -1,20 +1,30 @@
-"""Copy source-backed TP2 evidence into the independently deployable deck."""
+"""Export only TP2 training RMSE; never publish test evidence."""
 import csv
 import json
 import os
-import shutil
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-coursework = Path(os.getenv("MLSELECTOR_TP2_DIR", "/home/ays/AI_Apps/ml_univ/tp2"))
-with (coursework / "results/model_comparison.csv").open() as stream:
-    rows = list(csv.DictReader(stream))
-for row in rows:
-    for key in row:
-        if key != "Model":
-            row[key] = float(row[key])
-(root / "presentation/src/evidence.json").write_text(json.dumps(rows, indent=2) + "\n")
-target = root / "presentation/public/figures"
-target.mkdir(parents=True, exist_ok=True)
-shutil.copy2(coursework / "plots/regularization/ridge_actual_vs_predicted.png", target)
-shutil.copy2(coursework / "results/model_comparison.csv", target)
+LABELS = {
+    "1. Simple Linear Regression (BMI)": "Linear · BMI",
+    "2. Multiple Linear Regression (OLS)": "OLS",
+    "3. Polynomial Regression (Degree 2, OLS)": "Polynomial OLS",
+    "4. Ridge Regression (L2, alpha=20.0)": "Ridge",
+    "5. Lasso Regression (L1, alpha=2.0)": "Lasso",
+    "6. Polynomial Ridge (Degree 2 + L2, alpha=100.0)": "Polynomial Ridge",
+    "7. Polynomial Lasso (Degree 2 + L1, alpha=4.0)": "Polynomial Lasso",
+}
+
+
+def prepare(coursework: Path, presentation: Path) -> None:
+    with (coursework / "results/model_comparison.csv").open() as stream:
+        rows = [[LABELS.get(row["Model"], row["Model"]), float(row["Train RMSE"])]
+                for row in csv.DictReader(stream)]
+    target = presentation / "src/training.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(rows, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    coursework = Path(os.getenv("MLSELECTOR_TP2_DIR", "/home/ays/AI_Apps/ml_univ/tp2"))
+    prepare(coursework, root / "presentation")

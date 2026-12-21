@@ -12,3 +12,4 @@ docs/private/
 .env.*
 !.env.example
 src/dashboard/.vite/
+reference/bolt-slides/

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Abstract sealed evidence illustration placeholder">
+  <rect width="1600" height="900" fill="#f5f0e8"/>
+  <rect x="180" y="170" width="720" height="500" rx="24" fill="#fff" stroke="#16243d" stroke-width="8"/>
+  <path d="M250 270h580M250 355h420M250 440h520M250 525h350" stroke="#a6b2bf" stroke-width="20" stroke-linecap="round"/>
+  <path d="M980 260h300l140 140v290H980z" fill="#e8edff" stroke="#245bb5" stroke-width="8"/>
+  <path d="M980 260l300 0 140 140h-440z" fill="#d5def7" stroke="#245bb5" stroke-width="8"/>
+  <path d="M1118 585v-70a74 74 0 0 1 148 0v70" fill="none" stroke="#16704d" stroke-width="28"/>
+  <rect x="1080" y="560" width="224" height="160" rx="18" fill="#16704d"/>
+  <circle cx="1192" cy="640" r="22" fill="#fff"/>
+  <path d="M1192 660v32" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="610" cy="735" r="18" fill="#925b08"/>
+  <circle cx="695" cy="735" r="18" fill="#6b49aa"/>
+  <circle cx="780" cy="735" r="18" fill="#16704d"/>
+</svg>

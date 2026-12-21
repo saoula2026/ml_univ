@@ -12,8 +12,8 @@ Stage A is a governed, course-aligned workflow for profiling a tabular CSV, eval
 - `presentation/`: independent static React academic slide deck. **No CSV upload UI and no API dependency.** Use arrow keys or footer controls to navigate; use English/Arabic, light/dark, and fullscreen controls.
 - `tp2/`: existing course material; not moved or rewritten.
 
-## Presentation source status
-The requested `content/source.md` (or source PDF) has not been supplied in this checkout. Existing README, audit, and implementation files are not a substitute for approved talk source material. No new presentation content should be authored until the user supplies/approves the source.
+## Presentation source ledger
+The presentation facts, glossary, visual outline, unconfirmed questions, and image-asset status are recorded in `content/source.md`, `content/glossary.md`, `content/outline.md`, and `content/image-prompts.md`. The ledger is grounded in this repository's README, audit, implementation, tests, and real TP2 comparison output.
 
 ## Local setup
 From `ML-Project-Selector/`:
@@ -41,7 +41,7 @@ npm install
 npm run dev
 npm run build
 ```
-For static deployment, publish `presentation/dist/`; no API server is needed. To refresh the copied TP2 evidence assets, run `python scripts/prepare_presentation.py` from the project root. If the coursework is elsewhere, set `MLSELECTOR_TP2_DIR` first.
+For static deployment, publish `presentation/dist/`; no API server is needed. To refresh the chart's imported training-only data (`presentation/src/training.json`), run `python scripts/prepare_presentation.py` from the project root, then rebuild. If the coursework is elsewhere, set `MLSELECTOR_TP2_DIR` first. The exporter never copies test metrics or test-set plots into the deployment.
 
 ## Evaluation protocol and supported CSV contract
 - Fixed 80/20 holdout (`random_state=42`); supervised model selection/tuning uses 5-fold CV on training rows only. Imputation/scaling are inside model pipelines. The holdout is evaluated once after training-CV choices.
@@ -50,10 +50,10 @@ For static deployment, publish `presentation/dist/`; no API server is needed. To
 - CSV parser requires UTF-8, unique named columns, finite numeric target/class labels (classification labels are integer codes). Numeric and categorical features are supported through fold-local preprocessing. Minimum 20 rows; classification requires at least 5 training examples in every class; polynomial candidates require at most 30 features; clustering is capped at 2,000 rows; uploads are capped at 10 MB by default.
 - Profile → explicitly start benchmark → job status/results/plots/Markdown report. Raw CSV and artifacts remain in configurable local `runtime-data/` and are ignored by git. This prototype has no authentication or cloud persistence; do not expose it publicly as-is.
 
-Environment options: `MLSELECTOR_DB_PATH`, `MLSELECTOR_UPLOAD_DIR`, `MLSELECTOR_MAX_UPLOAD_BYTES`, `MLSELECTOR_CORS_ORIGINS` (comma-separated), and `MLSELECTOR_API_URL` for Vite proxy target. Defaults use local ignored `runtime-data/`.
+Environment options: `MLSELECTOR_DB_PATH`, `MLSELECTOR_UPLOAD_DIR`, `MLSELECTOR_MAX_UPLOAD_BYTES`, `MLSELECTOR_CORS_ORIGINS` (comma-separated), `MLSELECTOR_API_URL` for the local Vite proxy target, and dashboard production `VITE_API_URL`. Defaults use local ignored `runtime-data/`. See `DEPLOYMENT.md` for separate Vercel projects and API hosting.
 
 ## Notebook and evidence
-The notebook calls the package functions and uses the TP2 diabetes file; it does not copy the runner implementation. TP2 historical plots/results in the presentation are clearly attributed to `tp2/results/model_comparison.csv`, the dataset/split, and seed. They are a single coursework case study, not selector validation. Data from users is never included in the presentation.
+The notebook calls the package functions and uses the TP2 diabetes file; it does not copy the runner implementation. The presentation uses only the seven training-RMSE values attributed to `tp2/results/model_comparison.csv`. This single coursework case study is not CV evidence or selector validation. Historical test comparisons and test-set plots are excluded from the deck. Data from users is never included in the presentation.
 
 ## Verification
 ```bash

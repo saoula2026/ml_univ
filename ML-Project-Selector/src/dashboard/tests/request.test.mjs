@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {after, before, test} from 'node:test';
-import {request} from '../src/request.ts';
+import {request,apiPath} from '../src/request.ts';
 import {errorMessage, classifyError} from '../src/errors.ts';
 
 let server, base;
+test('API paths preserve local proxy requests and explicit HTTP URLs',()=>{
+  assert.equal(apiPath('/api/health'),'/api/health');
+  assert.equal(apiPath('https://api.example/api/health'),'https://api.example/api/health');
+});
 before(async () => {
   server = createServer((req, res) => {
     const cases = {

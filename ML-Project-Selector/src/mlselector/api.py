@@ -54,7 +54,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     store = Store(path)
     store.initialize()
     app = FastAPI(title="ML Project Selector API", version="0.1.0")
-    origins = os.getenv("MLSELECTOR_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
+    origins = os.getenv("MLSELECTOR_CORS_ORIGINS", "http://127.0.0.1:5175,http://localhost:5175").split(",")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in origins if o.strip()],
                        allow_methods=["GET", "POST"], allow_headers=["*"])
     app.state.store = store
