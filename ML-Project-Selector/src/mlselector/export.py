@@ -28,16 +28,18 @@ def add_ranking(records: list[dict]) -> dict[str, list[str]]:
     for key, recs in by_dataset.items():
         is_reg = recs[0]["task"] == "regression"
         ok = [r for r in recs if r["status"] == "ok" and r.get("primary_score") is not None]
-        ok.sort(key=lambda r: r["primary_score"], reverse=not is_reg)
-        best = ok[0]["primary_score"] if ok else None
+        def selection_score(r):
+            return (r.get("cv_primary") or {}).get("mean", r["primary_score"])
+        ok.sort(key=selection_score, reverse=not is_reg)
+        best = selection_score(ok[0]) if ok else None
         for i, r in enumerate(ok, start=1):
             r["rank"] = i
             if i == 1 or best is None:
                 r["tied_with_best"] = False
             elif is_reg:
-                r["tied_with_best"] = abs(r["primary_score"] - best) <= 0.01 * abs(best)
+                r["tied_with_best"] = abs(selection_score(r) - best) <= 0.01 * abs(best)
             else:
-                r["tied_with_best"] = abs(r["primary_score"] - best) <= 0.01
+                r["tied_with_best"] = abs(selection_score(r) - best) <= 0.01
         for r in recs:
             if r["status"] != "ok" or r.get("primary_score") is None:
                 r["rank"] = None
