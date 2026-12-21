@@ -269,14 +269,18 @@ def run_regression(ds_key: str | dict, model_key: str, *, evaluate_holdout: bool
 
 
 def _cluster_metrics(Xs, labels) -> dict | None:
-    n = len(set(labels))
-    if n < 2 or n == len(labels):
+    labels = np.asarray(labels)
+    mask = labels != -1
+    clustered = labels[mask]
+    n = len(set(clustered))
+    if n < 2 or len(clustered) < 3 or n == len(clustered):
         return None
-    m = {"silhouette": float(silhouette_score(Xs, labels)),
-         "davies_bouldin": float(davies_bouldin_score(Xs, labels)),
-         "calinski_harabasz": float(calinski_harabasz_score(Xs, labels)),
+    m = {"silhouette": float(silhouette_score(Xs[mask], clustered)),
+         "davies_bouldin": float(davies_bouldin_score(Xs[mask], clustered)),
+         "calinski_harabasz": float(calinski_harabasz_score(Xs[mask], clustered)),
          "n_clusters": int(n),
          "noise_ratio": float(np.mean(labels == -1)) if -1 in labels else 0.0,
+         "noise_count": int(np.sum(labels == -1)),
          "cluster_sizes": {str(int(k)): int(v) for k, v in
                            zip(*np.unique(labels, return_counts=True))}}
     return m
@@ -311,10 +315,13 @@ def run_clustering(ds_key: str | dict, model_key: str) -> dict:
                 # silhouette so the k choice is auditable, not narrative.
                 sweep.append({"k": k, "inertia": float(km.inertia_),
                               "silhouette": m["silhouette"] if m else None})
-            best_k = max(sweep, key=lambda s: -1 if s["silhouette"] is None else s["silhouette"])["k"]
+            best_sil = max(s["silhouette"] for s in sweep if s["silhouette"] is not None)
+            best_k = min(s["k"] for s in sweep if s["silhouette"] == best_sil)
             labels = KMeans(best_k, init="k-means++", n_init=10,
                             random_state=SEED).fit_predict(Xs)
-            params = {"n_clusters": int(best_k), "selection": "argmax silhouette over k=2..8"}
+            elbow_k = min(sweep, key=lambda s: s["inertia"] / s["k"])["k"]
+            params = {"n_clusters": int(best_k), "structural_k": int(elbow_k),
+                      "selection": "silhouette plus inertia structural diagnostic; disagreement reported"}
         elif model_key == "agglomerative":
             for linkage in ("ward", "average", "complete"):
                 for k in range(2, 7):
@@ -329,11 +336,18 @@ def run_clustering(ds_key: str | dict, model_key: str) -> dict:
             params = {"n_clusters": int(best["k"]), "linkage": best["linkage"],
                       "selection": "argmax silhouette over linkage x k=2..6"}
         elif model_key == "dbscan":
-            for eps in np.round(np.arange(0.2, 2.05, 0.2), 2):
-                for ms in (3, 5, 10):
+            min_samples_values = sorted({max(3, 2 * Xs.shape[1], int(np.sqrt(len(Xs)))),
+                                         max(3, 2 * Xs.shape[1] + 2)})
+            pairwise = np.linalg.norm(Xs[:, None, :] - Xs[None, :, :], axis=2)
+            np.fill_diagonal(pairwise, np.inf)
+            distances = np.sort(np.min(pairwise, axis=1))
+            eps_candidates = np.unique(np.round(np.quantile(distances,
+                                                   np.linspace(0.55, 0.95, 9)), 3))
+            for eps in eps_candidates:
+                for ms in min_samples_values:
                     lab = DBSCAN(eps=float(eps), min_samples=ms).fit_predict(Xs)
                     m = _cluster_metrics(Xs, lab)
-                    ok = m is not None and m["noise_ratio"] < 0.5
+                    ok = m is not None and m["noise_ratio"] < 0.45 and m["silhouette"] >= 0.1
                     sweep.append({"eps": float(eps), "min_samples": ms,
                                   "silhouette": m["silhouette"] if ok else None,
                                   "noise_ratio": m["noise_ratio"] if m else None})
@@ -344,7 +358,9 @@ def run_clustering(ds_key: str | dict, model_key: str) -> dict:
             best = max(valid, key=lambda s: s["silhouette"])
             labels = DBSCAN(eps=best["eps"], min_samples=best["min_samples"]).fit_predict(Xs)
             params = {"eps": best["eps"], "min_samples": best["min_samples"],
-                      "selection": "argmax silhouette over eps x min_samples, noise<50%"}
+                      "selection": "k-distance-derived eps candidates; noise and weak-quality gates",
+                      "eps_candidates": eps_candidates.tolist(),
+                      "min_samples_candidates": min_samples_values}
         else:
             raise KeyError(model_key)
         metrics = _cluster_metrics(Xs, labels)
