@@ -33,8 +33,8 @@ This file is the factual source for the rebuilt presentation. Every factual stat
 
 ## Measured output available for the presentation
 
-- The deck imports seven TP2 training-RMSE values from `presentation/src/training.json`, exported by `scripts/prepare_presentation.py` from the course source `tp2/results/model_comparison.csv`. The exporter reads only the model label and `Train RMSE`; the complete course CSV and test-set plot are not published with the deck.
-- The training values are BMI-only linear `62.08`; multiple linear `53.56`; polynomial OLS `48.92`; Ridge `53.81`; Lasso `54.15`; polynomial Ridge `51.66`; polynomial Lasso `53.95`. **[Source: `presentation/src/training.json`; original course source’s `Train RMSE` column]**
+- The deck imports seven TP2 training-RMSE values from `presentation/src/training.json`, exported by `scripts/prepare_presentation.py` from `../tp2/results/model_comparison.csv` relative to `ML-Project-Selector/`. The course directory is tracked at the repository root, alongside the application folder. The committed JSON supports independent frontend builds without the course directory. Refresh from the application folder with `MLSELECTOR_TP2_DIR=../tp2 python scripts/prepare_presentation.py`; the exporter's legacy default is machine-specific. The exporter reads only the model label and `Train RMSE`; the complete course CSV and test-set plot are not published with the deck.
+- The training values are BMI-only linear `62.08`; multiple linear `53.56`; polynomial OLS `48.92`; Ridge `53.81`; Lasso `54.15`; polynomial Ridge `51.66`; polynomial Lasso `53.95`. **[Source: committed `presentation/src/training.json`; repository-root `tp2/results/model_comparison.csv`, `Train RMSE` column]**
 - The CSV is a single coursework case study, not validation of selector generalization. **[Source: `README.md`, line 56; `docs/AUDIT.md`, lines 106–110]**
 
 ## Limitations and unconfirmed questions

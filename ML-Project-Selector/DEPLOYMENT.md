@@ -57,7 +57,7 @@ npm --prefix src/dashboard run build
 npm --prefix src/dashboard test
 ```
 
-Dashboard `npm test` runs request/deployment boundary tests without a live server. Browser suites require Chromium installed for Playwright (or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for the dashboard suite), the API, and both frontend servers. Start the API/dashboard from this checkout with `python scripts/dev.py --api-port 8001 --dashboard-port 5177`, and the presentation with `npm --prefix presentation run dev -- --host 127.0.0.1 --port 5181 --strictPort`. Then run separately:
+Dashboard `npm test` runs request/deployment boundary tests without a live server. Presentation `npm test` checks the existing `presentation/dist/` assets as well as the live deck: run its production build above first, because the test command does not build it automatically. Browser suites require Chromium installed for Playwright (or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for the dashboard suite), the API, and both frontend servers. Start the API/dashboard from this checkout with `python scripts/dev.py --api-port 8001 --dashboard-port 5177`, and the presentation with `npm --prefix presentation run dev -- --host 127.0.0.1 --port 5181 --strictPort`. Then run separately:
 
 ```bash
 PRESENTATION_URL=http://127.0.0.1:5181 npm --prefix presentation test
