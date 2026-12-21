@@ -5,6 +5,24 @@ Ahmed Ben Yahia Elwancharissi University · Tissemsilt
 
 Stage A is a governed, course-aligned workflow for profiling a tabular CSV, evaluating eligible classical algorithms with an explicit validation protocol, and reporting ranked evidence. It is **not a trained meta-learning selector**. Learning which algorithm works on a new dataset from dataset-level evidence is future research (Stage B). Anomaly detection is out of scope.
 
+## Workflow
+
+```mermaid
+flowchart TD
+    A[Upload CSV] --> B[Inspect CSV<br/>Infer settings]
+    B --> C[Review or edit<br/>task, target, exclusions]
+    C --> D[Start benchmark]
+    D --> E{Task type}
+    E -->|Supervised| F[Evaluate candidates<br/>Training-only CV]
+    F --> G[Rank by mean<br/>CV score]
+    G --> H[Winner only<br/>Holdout confirmation]
+    E -->|Clustering| I[Internal silhouette<br/>Submitted data]
+    H --> J[Results and plots<br/>Markdown report]
+    I --> J
+```
+
+For supervised tasks, rules suggest candidates, training-only CV selects the winner, and the holdout confirms that winner once; losing candidates receive no holdout metrics. Clustering uses internal evidence and has no supervised holdout step. This is a transparent workflow, not a trained meta-learning selector.
+
 ## Project components
 - `src/mlselector/`: data validation, profiling, course model registry, benchmark runner, SQLite-backed jobs, and FastAPI endpoints.
 - `src/dashboard/`: operational React app for CSV upload, profile review, benchmarking, plots, and reports.
