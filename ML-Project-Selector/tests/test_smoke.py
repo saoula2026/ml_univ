@@ -29,6 +29,15 @@ def test_clustering_record_valid_and_real():
     assert sum(m["cluster_sizes"].values()) == 150
 
 
+def test_cluster_metrics_excludes_dbscan_noise():
+    from mlselector.runner import _cluster_metrics
+    X = np.array([[0., 0.], [0., 1.], [8., 8.], [8., 9.], [50., 50.]])
+    metrics = _cluster_metrics(X, np.array([0, 0, 1, 1, -1]))
+    assert metrics["n_clusters"] == 2
+    assert metrics["noise_count"] == 1
+    assert metrics["cluster_sizes"]["-1"] == 1
+
+
 def test_regression_record_valid():
     rec = run_regression("diabetes", "ridge")
     validate_record(rec)
