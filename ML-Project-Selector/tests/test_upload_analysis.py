@@ -77,6 +77,8 @@ def test_mode_and_task_are_required_explicitly():
     with pytest.raises(ValueError):
         analyze_table(_clf_df())
     with pytest.raises(ValueError):
+        analyze_table(_clf_df(), task="classification")
+    with pytest.raises(ValueError):
         analyze_supervised(_clf_df(), target="target", task="clustering")
     with pytest.raises(ValueError):
         analyze_supervised(_clf_df(), target="missing", task="classification")
@@ -85,9 +87,9 @@ def test_mode_and_task_are_required_explicitly():
 def test_overrides_and_arabic_explanation():
     df = _clf_df()
     r = analyze_supervised(df, target="target", task="classification", language="ar")
-    assert "تم اختيار مهمة تصنيف" in r["explanation"]
+    assert "اخترت مهمة تصنيف" in r["explanation"]
     rc = analyze_unsupervised(df, language="ar")
-    assert "اختيار وضع التجميع" in rc["explanation"]
+    assert "اخترت وضع التجميع" in rc["explanation"]
 
 
 def test_api_preview_and_explicit_endpoints():
@@ -104,7 +106,9 @@ def test_api_preview_and_explicit_endpoints():
     body = pv.json()
     assert body["file"]["rows_in_file"] == 100
     assert [c["name"] for c in body["columns"]] == ["a", "b", "c", "target"]
-    assert len(body["head"]) == 5
+    assert len(body["head"]) == 10
+    assert body["preview"]["total_rows"] == 100
+    assert body["preview"]["omitted_rows"] == 80
 
     res = client.post(
         "/api/analyze/supervised",

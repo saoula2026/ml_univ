@@ -89,38 +89,43 @@ def prepare_table(df: pd.DataFrame, target: str, task: str,
     """Clean, cap and de-identify a table for reproducible meta-examples."""
     original_rows, original_cols = df.shape
     df = df.copy()
+    missing_target = int(df[target].isna().sum())
     df = df[df[target].notna()]
     if len(df) == 0:
         raise ValueError("no rows left after dropping missing targets")
 
     # Drop obviously uninformative / identifier-like feature columns.
+    # This is the fixed selector feature protocol; the details are retained
+    # so the same decisions can be audited and reproduced.
     drop = []
+    drop_details = []
     for c in df.columns:
         if c == target:
             continue
         s = df[c]
+        reason = None
         if pd.api.types.is_datetime64_any_dtype(s):
+            reason = "datetime feature"
+        elif s.isna().all():
+            reason = "all values missing"
+        elif s.nunique(dropna=True) <= 1:
+            reason = "constant column"
+        else:
+            high_cardinality = (len(df) > 30 and
+                                s.nunique(dropna=True) / len(df) > 0.98)
+            if high_cardinality:
+                if not pd.api.types.is_numeric_dtype(s):
+                    reason = "high-cardinality text column"
+                else:
+                    vals = pd.to_numeric(s, errors="coerce").dropna()
+                    integer_like = bool(len(vals) and (vals % 1 == 0).mean() > 0.95)
+                    if integer_like:
+                        reason = "high-cardinality integer-like column"
+            if reason is None and not pd.api.types.is_numeric_dtype(s) and s.nunique(dropna=True) > 100:
+                reason = "text column with more than 100 unique values"
+        if reason:
             drop.append(c)
-            continue
-        if s.isna().all():
-            drop.append(c)
-            continue
-        if s.nunique(dropna=True) <= 1:
-            drop.append(c)
-            continue
-        high_cardinality = (len(df) > 30 and
-                            s.nunique(dropna=True) / len(df) > 0.98)
-        if high_cardinality:
-            if not pd.api.types.is_numeric_dtype(s):
-                drop.append(c)
-                continue
-            vals = pd.to_numeric(s, errors="coerce").dropna()
-            integer_like = bool(len(vals) and (vals % 1 == 0).mean() > 0.95)
-            if integer_like:
-                drop.append(c)
-                continue
-        if not pd.api.types.is_numeric_dtype(s) and s.nunique(dropna=True) > 100:
-            drop.append(c)
+            drop_details.append({"column": str(c), "reason": reason})
     df = df.drop(columns=drop, errors="ignore")
 
     # Row cap: stratify classification so rare classes are not erased.
@@ -146,6 +151,7 @@ def prepare_table(df: pd.DataFrame, target: str, task: str,
     # categorical columns.  This is a documented limitation, not a claim that
     # discarded columns are irrelevant.
     feature_cols = [c for c in df.columns if c != target]
+    feature_cap_details = []
     if len(feature_cols) > max_features:
         scored = []
         for c in feature_cols:
@@ -157,6 +163,7 @@ def prepare_table(df: pd.DataFrame, target: str, task: str,
             scored.append((score, c))
         scored.sort(reverse=True)
         keep = [c for _, c in scored[:max_features]]
+        feature_cap_details = [str(c) for _, c in scored[max_features:]]
         df = df[[*keep, target]]
 
     info = {
@@ -165,6 +172,9 @@ def prepare_table(df: pd.DataFrame, target: str, task: str,
         "used_n_rows": int(len(df)),
         "used_n_cols": int(len(df.columns) - 1),
         "dropped_columns": len(drop),
+        "dropped_column_details": drop_details,
+        "feature_cap_dropped": feature_cap_details,
+        "target_missing_rows": missing_target,
         "row_cap": max_rows,
         "feature_cap": max_features,
     }
@@ -316,6 +326,16 @@ def build_meta_example(manifest_row: dict, cache_dir: str | Path,
     labels = evaluate_candidate_pool(df, target, task, max_rows=label_rows,
                                      max_features=max_features, folds=folds,
                                      seed=seed)
+    feature_prep = {
+        "used_n_rows": int(len(prepared)),
+        "used_n_cols": int(len(prepared.columns) - 1),
+        "dropped_columns": info.get("dropped_columns", 0),
+        "dropped_column_details": info.get("dropped_column_details", []),
+        "feature_cap_dropped": info.get("feature_cap_dropped", []),
+        "target_missing_rows": info.get("target_missing_rows", 0),
+        "row_cap": max_rows,
+        "feature_cap": max_features,
+    }
     return {
         "dataset_id": did,
         "dataset_name": manifest_row["name"],
@@ -332,7 +352,12 @@ def build_meta_example(manifest_row: dict, cache_dir: str | Path,
             "ranking": labels["ranking"],
             "cv_folds": labels["cv_folds"],
         },
+        # Keep the two protocols separate.  ``prepared_info`` is retained as
+        # the label-table metadata for backwards compatibility; the feature
+        # table is the one that produced ``features``.
         "prepared_info": {**info, **labels["prepared_info"]},
+        "feature_prep": feature_prep,
+        "label_prep": labels["prepared_info"],
     }
 
 

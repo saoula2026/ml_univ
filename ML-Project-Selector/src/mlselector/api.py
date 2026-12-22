@@ -8,8 +8,6 @@ invented: failures return typed 4xx/5xx errors.
 """
 from __future__ import annotations
 
-import io
-import json
 import math
 import os
 from pathlib import Path
@@ -20,18 +18,18 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .eda import compute_eda
+from .ingestion import (
+    BLOCKED_SUFFIXES, MAX_BYTES, MAX_COLS, MAX_ROWS, IngestionError,
+    column_profiles, preview_payload, read_table,
+)
 from .meta_model import load_bundle
 from .quick_evaluate import analyze_supervised, analyze_unsupervised
+from .target_inference import recommend_task_and_target
+from .validation import validate_configuration
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL = ROOT / "models" / "meta_selector_v1.joblib"
-MAX_BYTES = 15 * 1024 * 1024
-MAX_ROWS = 50000
-MAX_COLS = 250
-BLOCKED_SUFFIXES = (
-    ".pkl", ".pickle", ".joblib", ".npy", ".npz", ".parquet", ".xlsx", ".xls",
-    ".feather", ".h5", ".hdf5", ".bin", ".zip", ".gz", ".tar",
-)
 
 
 def _safe(v):
@@ -46,6 +44,10 @@ def _safe(v):
         return f if math.isfinite(f) else None
     if isinstance(v, (np.bool_,)):
         return bool(v)
+    if isinstance(v, (pd.Timestamp, np.datetime64)):
+        return str(v)
+    if v is pd.NA or v is pd.NaT:
+        return None
     return v
 
 
@@ -61,58 +63,40 @@ def _load_model() -> dict | None:
 
 
 def _read_table(raw: bytes, filename: str | None) -> pd.DataFrame:
-    if len(raw) == 0:
-        raise HTTPException(400, "The uploaded file is empty")
-    if len(raw) > MAX_BYTES:
-        raise HTTPException(413, f"File is larger than {MAX_BYTES // (1024 * 1024)} MB")
-    name = (filename or "").lower()
-    if name.endswith(BLOCKED_SUFFIXES):
-        raise HTTPException(
-            400,
-            "Unsupported file type: only plain-text CSV is accepted; "
-            "pickles and binary/spreadsheet formats are never loaded",
-        )
-    if b"\x00" in raw[:4096]:
-        raise HTTPException(400, "The file appears to be binary; only plain-text CSV is accepted")
-    text = None
-    for enc in ("utf-8-sig", "utf-8", "latin-1"):
-        try:
-            text = raw.decode(enc)
-            break
-        except UnicodeDecodeError:
-            continue
-    if text is None:
-        raise HTTPException(400, "Could not decode the file as text CSV")
-    # Pick the delimiter from the first non-empty line.
-    first = next((ln for ln in text.splitlines() if ln.strip()), "")
-    sep = ","
-    if first.count(";") > first.count(","):
-        sep = ";"
-    elif first.count("\t") > first.count(","):
-        sep = "\t"
     try:
-        df = pd.read_csv(io.StringIO(text), sep=sep, nrows=MAX_ROWS + 1)
-    except Exception as exc:
-        raise HTTPException(400, f"Could not parse CSV: {type(exc).__name__}: {exc}")
-    if len(df) > MAX_ROWS:
-        raise HTTPException(413, f"File has more than {MAX_ROWS} rows")
-    if df.shape[1] > MAX_COLS:
-        raise HTTPException(413, f"File has more than {MAX_COLS} columns")
-    df.columns = [str(c).strip() for c in df.columns]
-    return df
+        df, _ = read_table(raw, filename)
+        return df
+    except IngestionError as exc:
+        raise HTTPException(exc.status, str(exc))
 
 
-def _file_info(file: UploadFile, raw: bytes, df: pd.DataFrame) -> dict:
-    return {
+def _read_with_meta(raw: bytes, filename: str | None) -> tuple[pd.DataFrame, dict]:
+    try:
+        return read_table(raw, filename)
+    except IngestionError as exc:
+        raise HTTPException(exc.status, str(exc))
+
+
+def _as_bool(value: str | bool | None) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _file_info(file: UploadFile, raw: bytes, df: pd.DataFrame, meta: dict | None = None) -> dict:
+    info = {
         "name": file.filename,
         "bytes": len(raw),
         "rows_in_file": int(len(df)),
         "columns_in_file": int(df.shape[1]),
     }
+    if meta is not None:
+        info["parse"] = meta
+    return info
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="ML Selector upload API", version="1.1.0")
+    app = FastAPI(title="ML Selector upload API", version="1.2.0")
     origins = os.environ.get(
         "MLSELECTOR_CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,"
@@ -150,30 +134,66 @@ def create_app() -> FastAPI:
     @app.post("/api/preview")
     async def preview(file: UploadFile = File(...)):
         raw = await file.read(MAX_BYTES + 1)
-        df = _read_table(raw, file.filename)
+        df, meta = _read_with_meta(raw, file.filename)
         if df.empty:
             raise HTTPException(400, "The CSV has no data rows")
-        columns = []
-        for c in df.columns:
-            s = df[c]
-            columns.append({
-                "name": str(c),
-                "dtype": str(s.dtype),
-                "numeric": bool(pd.api.types.is_numeric_dtype(s)),
-                "missing": int(s.isna().sum()),
-                "unique": int(s.nunique(dropna=True)),
-            })
-        head = json.loads(df.head(5).to_json(orient="records", date_format="iso"))
+        pv = preview_payload(df, meta)
         return JSONResponse(_safe({
-            "file": {
-                "name": file.filename,
-                "bytes": len(raw),
-                "rows_in_file": int(len(df)),
-                "columns_in_file": int(df.shape[1]),
-            },
-            "columns": columns,
-            "head": head,
+            "file": _file_info(file, raw, df, meta),
+            "columns": column_profiles(df),
+            "head": pv["head"],
+            "preview": pv,
         }))
+
+    @app.post("/api/recommend")
+    async def recommend(file: UploadFile = File(...)):
+        raw = await file.read(MAX_BYTES + 1)
+        df, _meta = _read_with_meta(raw, file.filename)
+        if df.empty:
+            raise HTTPException(400, "The CSV has no data rows")
+        try:
+            rec = recommend_task_and_target(df, bundle=_load_model())
+        except Exception as exc:
+            raise HTTPException(500, f"Recommendation failed: {type(exc).__name__}: {exc}")
+        return JSONResponse(_safe(rec))
+
+    @app.post("/api/validate")
+    async def validate(
+        file: UploadFile = File(...),
+        mode: str = Form(...),
+        task: str | None = Form(None),
+        target: str | None = Form(None),
+        discretize: str = Form("false"),
+        n_bins: int = Form(4),
+    ):
+        raw = await file.read(MAX_BYTES + 1)
+        df, _meta = _read_with_meta(raw, file.filename)
+        if df.empty:
+            raise HTTPException(400, "The CSV has no data rows")
+        result = validate_configuration(
+            df, (mode or "").strip(), (task or "").strip() or None,
+            (target or "").strip() or None,
+            discretize=_as_bool(discretize), n_bins=int(n_bins),
+        )
+        return JSONResponse(_safe(result))
+
+    @app.post("/api/eda")
+    async def eda(
+        file: UploadFile = File(...),
+        target: str | None = Form(None),
+    ):
+        raw = await file.read(MAX_BYTES + 1)
+        df, _meta = _read_with_meta(raw, file.filename)
+        if df.empty:
+            raise HTTPException(400, "The CSV has no data rows")
+        t = (target or "").strip() or None
+        if t is not None and t not in df.columns:
+            raise HTTPException(400, f"target column '{t}' was not found")
+        try:
+            result = compute_eda(df, target=t)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+        return JSONResponse(_safe(result))
 
     @app.post("/api/analyze/supervised")
     async def analyze_super(
@@ -181,9 +201,11 @@ def create_app() -> FastAPI:
         task: str = Form(...),
         target: str = Form(...),
         language: str = Form("en"),
+        discretize: str = Form("false"),
+        n_bins: int = Form(4),
     ):
         raw = await file.read(MAX_BYTES + 1)
-        df = _read_table(raw, file.filename)
+        df, meta = _read_with_meta(raw, file.filename)
         if df.empty:
             raise HTTPException(400, "The CSV has no data rows")
         tk = (task or "").strip()
@@ -192,15 +214,21 @@ def create_app() -> FastAPI:
         t = (target or "").strip()
         if not t or t not in df.columns:
             raise HTTPException(400, f"target column '{t}' was not found")
+        check = validate_configuration(
+            df, "supervised", tk, t,
+            discretize=_as_bool(discretize), n_bins=int(n_bins))
+        if not check["ok"]:
+            raise HTTPException(400, check["errors"][0]["message"])
         try:
             result = analyze_supervised(
                 df, target=t, task=tk, bundle=_load_model(),
-                language="ar" if language == "ar" else "en")
+                language="ar" if language == "ar" else "en",
+                discretize=_as_bool(discretize), n_bins=int(n_bins))
         except ValueError as exc:
             raise HTTPException(400, str(exc))
         except Exception as exc:
             raise HTTPException(500, f"Analysis failed: {type(exc).__name__}: {exc}")
-        result["file"] = _file_info(file, raw, df)
+        result["file"] = _file_info(file, raw, df, meta)
         return JSONResponse(_safe(result))
 
     @app.post("/api/analyze/unsupervised")
@@ -209,7 +237,7 @@ def create_app() -> FastAPI:
         language: str = Form("en"),
     ):
         raw = await file.read(MAX_BYTES + 1)
-        df = _read_table(raw, file.filename)
+        df, meta = _read_with_meta(raw, file.filename)
         if df.empty:
             raise HTTPException(400, "The CSV has no data rows")
         try:
@@ -219,7 +247,7 @@ def create_app() -> FastAPI:
             raise HTTPException(400, str(exc))
         except Exception as exc:
             raise HTTPException(500, f"Analysis failed: {type(exc).__name__}: {exc}")
-        result["file"] = _file_info(file, raw, df)
+        result["file"] = _file_info(file, raw, df, meta)
         return JSONResponse(_safe(result))
 
     @app.post("/api/analyze")
@@ -229,10 +257,12 @@ def create_app() -> FastAPI:
         target: str | None = Form(None),
         task: str | None = Form(None),
         language: str = Form("en"),
+        discretize: str = Form("false"),
+        n_bins: int = Form(4),
     ):
         """Explicit-mode compatibility endpoint; the mode is never inferred."""
         raw = await file.read(MAX_BYTES + 1)
-        df = _read_table(raw, file.filename)
+        df, meta = _read_with_meta(raw, file.filename)
         if df.empty:
             raise HTTPException(400, "The CSV has no data rows")
         m = (mode or "").strip()
@@ -248,8 +278,14 @@ def create_app() -> FastAPI:
                 t = (target or "").strip()
                 if not t or t not in df.columns:
                     raise HTTPException(400, f"target column '{t}' was not found")
-                result = analyze_supervised(df, target=t, task=tk,
-                                            bundle=_load_model(), language=lang)
+                check = validate_configuration(
+                    df, "supervised", tk, t,
+                    discretize=_as_bool(discretize), n_bins=int(n_bins))
+                if not check["ok"]:
+                    raise HTTPException(400, check["errors"][0]["message"])
+                result = analyze_supervised(
+                    df, target=t, task=tk, bundle=_load_model(), language=lang,
+                    discretize=_as_bool(discretize), n_bins=int(n_bins))
             else:
                 raise HTTPException(
                     400, "mode must be 'supervised' or 'unsupervised' and is chosen by the user")
@@ -259,7 +295,7 @@ def create_app() -> FastAPI:
             raise
         except Exception as exc:
             raise HTTPException(500, f"Analysis failed: {type(exc).__name__}: {exc}")
-        result["file"] = _file_info(file, raw, df)
+        result["file"] = _file_info(file, raw, df, meta)
         return JSONResponse(_safe(result))
 
     # Serve the built dashboard when present (handy for a single-process demo).

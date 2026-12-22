@@ -62,6 +62,27 @@ because it is diabetes-specific (it selects a hard-coded column index).
    before any parsing. User-uploaded pickles/binary/spreadsheet files are
    rejected and never loaded; the server only loads its own trusted local
    model bundle (`models/meta_selector_v1.joblib`).
+9. Preprocessing is shared, transparent and fitted inside each fold. No row or
+   column is dropped silently: every exclusion (explicit identifier candidate,
+   missing target row, duplicate flag, row/feature cap) is reported in the
+   response's `operations` with its reason. A technical pandas index is never
+   treated as a feature; explicit ID candidates are distinguished from ordinary
+   numeric features such as indices/scores.
+10. Task/target compatibility is validated before running. Continuous targets
+    are blocked for classification unless the user explicitly enables 3–5 bin
+    quantile discretization (fold-safe bin edges); text targets are rejected
+    for regression; binary 0/1 regression is allowed with a warning. No
+    invalid configuration runs silently.
+11. EDA heatmaps (Pearson and mutual information) describe **feature
+    associations only** on a bounded sample (first 20 feature columns). They
+    do not describe the whole dataset, do not include the target's
+    relationship, and do not prove linearity, nonlinearity or causation.
+12. Supervised quick evaluation separates selection from evaluation: candidates
+    are ranked by cross-validation on a training portion and the winner is
+    scored once on a locked 20% holdout when at least 80 rows remain. Smaller
+    tables fall back to cross-validation only, which is clearly marked as
+    selection-biased. ROC curves are shown only for binary classification
+    where probabilities exist; regression and clustering never report ROC.
 
 ## Meta-learning and upload flow
 
@@ -154,31 +175,44 @@ API endpoints:
 |---|---|---|
 | `GET /api/health` | — | API status, whether the trusted local meta-model bundle loaded, model version, training dataset count |
 | `GET /api/meta-model` | — | Model version, metadata, measured LODO evaluation with bootstrap CIs, feature importances, baselines |
-| `POST /api/preview` | `file` (CSV) | Validates the file and returns file summary, columns/dtypes/missing/unique, first 5 rows; no analysis is run |
-| `POST /api/analyze/supervised` | `file`, `task` (`classification` or `regression`), `target`, optional `language` (`en`/`ar`) | Runs the user-selected supervised quick CV and returns measured metrics, bootstrap CIs, ranking, plots, protocol, selector provenance/evidence and a plain-language explanation |
-| `POST /api/analyze/unsupervised` | `file`, optional `language` | Runs clustering with no target and no target inference; returns metrics, silhouette bootstrap CI, ranking, PCA cluster plot, protocol and explanation |
-| `POST /api/analyze` | `file`, required explicit `mode` (`supervised`/`unsupervised`), plus `task` and `target` when supervised | Compatibility endpoint; mode is never inferred, and a missing mode is a validation error |
+| `POST /api/preview` | `file` (CSV) | Validates, parses and profiles the file: encoding/delimiter/header decisions, converted missing-value tokens, mixed-type warnings, column profiles, first 10 rows + last 10 rows of the first 10 columns, omitted row/column counts; no analysis is run |
+| `POST /api/recommend` | `file` (CSV) | Advisory only: suggests a task and candidate target with confidence label, reasons and ranked alternatives. Never runs an analysis and returns `target: null` when no plausible target exists |
+| `POST /api/validate` | `file`, `mode`, optional `task`, `target`, `discretize`, `n_bins` | Typed compatibility check returning `ok`, blocking `errors`, `warnings`, target profile and discretization options (3–5 bins) |
+| `POST /api/eda` | `file`, optional `target` | Bounded pre-run EDA: Pearson and mutual-information feature heatmaps, high-correlation pairs, missing/constant/duplicate/ID/categorical insights, numeric histograms and explicit scope caveats |
+| `POST /api/analyze/supervised` | `file`, `task` (`classification` or `regression`), `target`, optional `language` (`en`/`ar`), `discretize`, `n_bins` | Runs validation, user-selected supervised evaluation with shared fold-safe preprocessing, and returns measured metrics, bootstrap CIs, ranking, task-appropriate plots, preprocessing operations, warnings, selection rationale, selector provenance/evidence and explanation |
+| `POST /api/analyze/unsupervised` | `file`, optional `language` | Runs clustering with no target and no target inference; returns internal metrics, silhouette bootstrap CI, ranking, PCA cluster plot, cluster sweep, stability, profiles, preprocessing operations and explanation |
+| `POST /api/analyze` | `file`, required explicit `mode` (`supervised`/`unsupervised`), plus `task`, `target`, `discretize`, `n_bins` when supervised | Compatibility endpoint; mode is never inferred, and a missing or invalid mode/configuration is an error |
 
-Uploads must be plain-text CSV (comma/semicolon/tab detected from the first
-line) with at most **15 MB**, **50,000 rows** and **250 columns**. Pickle,
-joblib, numpy, parquet, Excel, binary and archive formats are rejected by
-extension and binary-content checks; user pickles are never loaded. The
+Uploads must be plain-text CSV with at most **15 MB**, **50,000 rows** and
+**250 columns**. Encoding (UTF-8 with/without BOM, CP1256, Latin-1 fallback),
+delimiter (comma/semicolon/tab) and header are detected and reported; common
+missing-value tokens (`?`, `NA`, `N/A`, `null`, empty, …) are converted to NaN
+and the counts are reported; duplicate headers are renamed and reported.
+Pickle, joblib, numpy, parquet, Excel, binary and archive formats are rejected
+by extension and binary-content checks; user pickles are never loaded. The
 server loads only its own bundle at `models/meta_selector_v1.joblib` (or the
 path in `MLSELECTOR_META_MODEL`).
 
 In the dashboard the sequence is explicit: **choose mode** (supervised or
-unsupervised) → **upload CSV and inspect the preview/columns** → for
-supervised runs choose classification/regression and the target column from
-the uploaded file → **run analysis**. Nothing runs automatically on upload,
-and unsupervised mode shows that no target is used. Results display only the
-API response: metrics (F1-macro/accuracy/balanced accuracy plus confusion
-matrix and per-class report; RMSE/MAE/R² plus actual-vs-predicted points;
-silhouette/Davies–Bouldin/Calinski–Harabasz/cluster count/noise ratio plus PCA
-cluster plot), 95% bootstrap CIs, algorithm ranking, protocol/caps, and
-selector evidence.
+unsupervised) → **upload CSV and inspect the bounded preview/columns/parsing
+decisions** → the advisory recommendation appears with confidence, reasons,
+suggested target and accept/override controls → **EDA heatmaps and insights**
+show feature associations → for supervised runs choose/confirm
+classification or regression and the target column → validation blocks
+incompatible configurations and shows warnings → **run analysis**. Nothing
+runs automatically on upload, unsupervised mode shows that no target is used
+and never infers one, and accepting a recommendation is always a user action.
+Results display only the API response: metrics (F1-macro/accuracy/balanced
+accuracy/ROC-AUC plus confusion matrix, per-class report and ROC curve only
+where valid; RMSE/MAE/R² plus actual-vs-predicted, residuals and residual
+summary; silhouette/Davies–Bouldin/Calinski–Harabasz/cluster count/noise ratio
+plus PCA cluster plot, K-Means sweep, stability and cluster profiles),
+permutation feature importance, 95% bootstrap CIs, algorithm ranking,
+selection rationale/evaluation mode, preprocessing operations, warnings,
+protocol/caps, and selector evidence.
 
-Advanced overrides from the old flow were removed: there is no task/target
-inference in the connected dashboard. The legacy automatic task+target check
+The recommendation is advisory and non-binding: it never auto-runs and never
+selects a target in unsupervised mode. The legacy automatic task+target check
 on cached tables is kept only as a documented limitation below.
 
 ### 4. External messy CSV fixtures (optional tests)
@@ -191,6 +225,16 @@ semicolon/quoted strings), UCI Absenteeism at Work (CC BY 4.0, semicolon and
 spaces in names), and UCI Cervical Cancer Risk Factors (CC BY 4.0, comma with
 `?` markers). They are used only by optional upload tests (skipped if files
 are missing) and never for meta-training or the course study.
+
+### 5. University demo fixtures
+
+`tests/fixtures/demo/` contains nine small synthetic CSVs (no real personal
+data) with a README mapping each file to a suggested demo run: clean numeric
+classification, regression, mixed numeric/categorical features, missing
+values in features and target, Arabic headers (UTF-8 BOM), explicit text and
+numeric ID columns, duplicate rows, unlabeled clustering, and a binary 0/1
+target used to demonstrate the regression warning. `tests/test_scientific_flow.py`
+runs them end-to-end through preview, EDA, validation and analysis.
 
 ## Quick start (benchmark archive)
 
@@ -229,9 +273,12 @@ record validity, backend ranking/ties, TP2 reproduction, meta-feature
 determinism, target/task inference and the clustering rule, dataset-grouped
 evaluation with bootstrap CIs, selector bundle save/load, explicit
 supervised/unsupervised upload analysis (including rejection of pickles and
-binary files), the FastAPI preview/analysis endpoints, and optional analysis
-of the external messy CSV fixtures (using `tests/fixtures/external/`; those
-tests skip if the fixtures are absent).
+binary files), the FastAPI preview/recommend/validate/EDA/analysis endpoints,
+transparent preprocessing and identifier handling, validation and
+discretization paths, task-appropriate plots/metrics, the nine synthetic
+demo fixtures, and optional analysis of the external messy CSV fixtures
+(using `tests/fixtures/external/`; those tests skip if the fixtures are
+absent). The suite currently runs 50 tests.
 
 ## Limitations and unverified items
 
@@ -262,12 +309,25 @@ tests skip if the fixtures are absent).
   target misses (`forest_fires` picked `Y`; `naval_propulsion_plant` picked
   `lever_position`). The separate learned task-detection accuracy of 1.000
   above uses the true target column as input and is a different measurement.
-- Quick upload CV uses 3 folds (fewer when class counts are small) and caps
-  rows/features (4,000 rows / 60 features supervised; 4,000 rows / 30
-  features clustering); it is a confirmation step, not the locked holdout
-  benchmark. Confidence intervals are percentile bootstraps over
-  out-of-fold predictions (1,000 resamples) or per-sample silhouettes, and
-  measure sampling variability only.
+- Quick upload evaluation ranks the selector shortlist by cross-validation
+  (3 folds, fewer when class counts are small), refits the winner on the
+  training portion and scores it once on a locked 20% holdout when at least
+  80 rows remain. Smaller tables fall back to cross-validation only and are
+  labelled selection-biased. Rows/features are capped (4,000 rows / 60
+  features supervised; 4,000 rows / 30 features clustering) and every cap or
+  exclusion is reported in `operations`. This is a confirmation step, not the
+  locked external benchmark. Confidence intervals are percentile bootstraps
+  over holdout predictions (1,000 resamples), over out-of-fold predictions
+  when no holdout is possible, or over per-sample silhouettes; they measure
+  sampling variability only. Clustering selects its configuration by maximum
+  silhouette and reports it on the same data, so internal indices are
+  explicitly exploratory.
+- The trained bundle `models/meta_selector_v1.joblib` was fitted before the
+  meta-feature/landmarker leakage fix and preprocessing alignment in
+  `meta_features.py` / `meta_collection.py`. Those code paths are corrected,
+  but the bundle has not yet been regenerated; the reported LODO numbers
+  should be refreshed by rerunning `scripts/collect_meta_dataset.py` and
+  `scripts/train_meta_model.py` before citing them for the corrected protocol.
 - The selector and upload paths were checked against the five external
   fixtures above and API tests, but the meta-model has not been validated on
   broad arbitrary user uploads.
@@ -290,12 +350,16 @@ src/mlselector/
   runner.py            leakage-safe CV + locked holdout, one record per run
   export.py            validated export + backend ranking/ties
   reporting.py         generated per-dataset reports
-  meta_features.py     raw-table meta-features + landmarkers
+  meta_features.py     raw-table meta-features + landmarkers (fold-safe)
   meta_collection.py   OpenML collection, capping, CV labels
   meta_model.py        leave-one-dataset-out evaluation, baselines, bundle
-  target_inference.py  target/task guessing + clustering rule
-  quick_evaluate.py    upload shortlist quick CV, metrics and plots
-  api.py               FastAPI upload/health/meta-model endpoints
+  target_inference.py  advisory target/task recommendation (bilingual)
+  validation.py        task/target compatibility rules + discretization options
+  ingestion.py         bounded CSV parsing, encoding/delimiter detection, preview
+  preprocessing.py     transparent shared preprocessing + fold-safe binning
+  eda.py               bounded Pearson/MI heatmaps + feature insights
+  quick_evaluate.py    upload evaluation, metrics, task-appropriate plots
+  api.py               FastAPI upload/preview/recommend/validate/EDA/analysis endpoints
 scripts/
   run_experiments.py
   collect_meta_dataset.py
@@ -307,5 +371,5 @@ presentation/          Vite + React + TypeScript animated bilingual slide deck
 experiments/export/    preserved benchmark archive records
 experiments/           generated records/reports (regenerable outputs)
 notebooks/00_course_study/  independent breast-cancer course study (Arabic README/data card)
-tests/                 pytest suite + optional external CSV fixtures
+tests/                 pytest suite + synthetic demo fixtures + optional external CSVs
 ```

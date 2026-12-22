@@ -1,11 +1,9 @@
-"""Guess a target column and task type from an uploaded table.
+"""Advisory target/task recommendation and target profiling.
 
-The product rule is explicit: if no plausible target column exists, the
-problem is treated as clustering.  A learned model is used only to decide
-between classification and regression for a plausible target.  It is not
-asked to invent a target, and it is not trained to call an arbitrary numeric
-column "invalid" (any numeric column can legitimately be a regression
-target).
+The connected dashboard never runs a mode automatically.  This module only
+produces an *advisory* recommendation with reasons and an uncalibrated
+confidence label; the user accepts or overrides it.  Unsupervised execution
+still performs no target inference.
 """
 from __future__ import annotations
 
@@ -15,21 +13,30 @@ import numpy as np
 import pandas as pd
 
 from .meta_features import feature_row
+from .preprocessing import detect_identifier_candidates
 
 ID_HINTS = re.compile(
-    r"(^|_)(id|index|idx|uuid|guid|row|unnamed|key|email|url|address|phone)($|_)",
+    r"(^|[_ \-])(id|index|idx|uuid|guid|row|unnamed|key|email|url|address|phone|"
+    r"معرف|المعرف|رقم|كود|مفتاح)($|[_ \-])",
     re.IGNORECASE,
 )
-NAME_HINTS = re.compile(r"(^|_)(name|description|text|note)($|_)", re.IGNORECASE)
-TIME_HINTS = re.compile(r"(^|_)(date|time|timestamp|datetime)($|_)", re.IGNORECASE)
+NAME_HINTS = re.compile(
+    r"(^|[_ \-])(name|description|text|note|اسم|وصف|ملاحظة|نص)($|[_ \-])",
+    re.IGNORECASE,
+)
+TIME_HINTS = re.compile(
+    r"(^|[_ \-])(date|time|timestamp|datetime|تاريخ|وقت)($|[_ \-])",
+    re.IGNORECASE,
+)
 TARGET_HINTS = re.compile(
     r"(target|label|class|outcome|response|^y$|price|score|quality|rating|"
     r"sales|amount|cost|profit|risk|survived|churn|diagnosis|species|rings|"
-    r"medv|default|fraud|result|value)",
+    r"medv|default|fraud|result|value|"
+    r"الهدف|النتيجة|الفئة|الصنف|السعر|الجودة|التقييم|النجاح|المرض|النوع|القيمة)",
     re.IGNORECASE,
 )
 FEATURE_HINTS = re.compile(
-    r"(width|length|height|depth|diameter|radius|thickness)",
+    r"(width|length|height|depth|diameter|radius|thickness|عرض|طول|ارتفاع|عمق|قطر|سماكة)",
     re.IGNORECASE,
 )
 
@@ -40,6 +47,50 @@ def _is_numeric(s: pd.Series) -> bool:
 
 def _is_datetime(s: pd.Series) -> bool:
     return pd.api.types.is_datetime64_any_dtype(s)
+
+
+def target_profile(s: pd.Series) -> dict:
+    """Describe a candidate target without assuming its role."""
+    n = len(s)
+    nuniq = int(s.nunique(dropna=True))
+    missing = int(s.isna().sum())
+    numeric = _is_numeric(s)
+    integer_like = False
+    numeric_parse_rate = None
+    values = pd.to_numeric(s, errors="coerce")
+    if numeric:
+        vals = values.dropna()
+        integer_like = bool(len(vals) and (vals % 1 == 0).mean() > 0.95)
+    else:
+        numeric_parse_rate = float(values.notna().mean()) if n else 0.0
+    kind = "numeric" if numeric else ("datetime" if _is_datetime(s) else "categorical")
+    profile = {
+        "column": str(s.name),
+        "dtype": str(s.dtype),
+        "kind": kind,
+        "n": int(n),
+        "missing": missing,
+        "missing_rate": float(missing / max(n, 1)),
+        "n_unique": nuniq,
+        "unique_ratio": float(nuniq / max(n, 1)),
+        "integer_like": integer_like,
+        "numeric_parse_rate": numeric_parse_rate,
+        "is_binary_01": bool(nuniq <= 2 and set(values.dropna().unique()).issubset({0.0, 1.0})),
+    }
+    if numeric and values.notna().any():
+        v = values.dropna()
+        profile.update({
+            "min": float(v.min()), "max": float(v.max()),
+            "mean": float(v.mean()), "median": float(v.median()),
+            "std": float(v.std()) if len(v) > 1 else 0.0,
+            "skew": float(v.skew()) if len(v) > 2 else 0.0,
+        })
+    else:
+        top = s.value_counts(dropna=True).head(5)
+        profile["top_values"] = [{"value": str(k), "count": int(v)} for k, v in top.items()]
+        if len(top):
+            profile["top_frequency"] = float(top.iloc[0] / max(int(s.notna().sum()), 1))
+    return profile
 
 
 def _column_summary(df: pd.DataFrame, col: str) -> dict:
@@ -72,6 +123,7 @@ def _column_summary(df: pd.DataFrame, col: str) -> dict:
         "max_abs_corr": max_abs_corr,
         "is_last": bool(len(df.columns) and df.columns[-1] == col),
         "name": col,
+        "profile": target_profile(s),
     }
 
 
@@ -127,10 +179,6 @@ def _heuristic(summary: dict, n_rows: int) -> tuple[float, list[str]]:
             score += 0.55
             reasons.append(f"{nuniq} distinct values: could be classification or regression")
         elif nuniq > 30:
-            # A continuous numeric column is only a *plausible* target when
-            # there is some extra evidence (name, position or association).
-            # Otherwise any arbitrary numeric feature would make an
-            # unsupervised table look like regression.
             if summary["integer_like"] and nuniq > 50:
                 score += 0.40
                 reasons.append(f"{nuniq} integer values: possible regression target")
@@ -157,17 +205,33 @@ def _heuristic(summary: dict, n_rows: int) -> tuple[float, list[str]]:
 
 def _task_from_rule(summary: dict) -> tuple[str, float]:
     if summary["kind"] == "categorical":
-        return "classification", 0.55
+        if 2 <= summary["n_unique"] <= 20:
+            return "classification", 0.85
+        if 21 <= summary["n_unique"] <= 50:
+            return "classification", 0.65
+        return "classification", 0.45
     if summary["kind"] == "numeric":
+        if summary.get("is_binary_01"):
+            return "classification", 0.90
+        if summary["n_unique"] <= 10:
+            return "classification", 0.80
         if summary["n_unique"] <= 20:
-            return "classification", 0.55
-        return "regression", 0.60
+            return "classification", 0.60
+        return "regression", 0.75
     return "classification", 0.40
+
+
+def _confidence_label(confidence: float) -> str:
+    if confidence >= 0.8:
+        return "high"
+    if confidence >= 0.55:
+        return "medium"
+    return "low"
 
 
 def rank_target_candidates(df: pd.DataFrame, bundle: dict | None = None,
                            max_landmarker_candidates: int = 5) -> list[dict]:
-    """Rank plausible target columns without ever requiring a settings form."""
+    """Rank plausible target columns without requiring a settings form."""
     n_rows = len(df)
     candidates = []
     for col in df.columns:
@@ -200,26 +264,24 @@ def rank_target_candidates(df: pd.DataFrame, bundle: dict | None = None,
                 model_idx = int(np.argmax(p))
                 model_task = str(classes[model_idx])
                 model_conf = float(p[model_idx])
-                # The learned model resolves genuinely ambiguous numeric
-                # cardinalities (21-30).  Clear shapes (e.g. a binary target
-                # or a continuous target with many unique values) keep the
-                # transparent rule, so a numeric-coded class column is not
-                # mislabelled as regression.
                 ambiguous = (c["kind"] == "numeric" and
                              21 <= c["n_unique"] <= 30)
                 if ambiguous:
                     task = model_task
-                    confidence = float(0.5 * confidence + 0.5 * model_conf)
+                    confidence = float(0.4 * confidence + 0.6 * model_conf)
                 elif model_task == task:
-                    confidence = float(0.5 * confidence + 0.5 * model_conf)
+                    confidence = min(0.97, float(confidence + 0.08 * model_conf))
                 else:
-                    confidence = float(confidence * 0.9)
+                    # The learned task model is uncalibrated and can disagree
+                    # on clear shapes; the column profile remains primary.
+                    confidence = float(confidence * 0.92)
             except Exception:
                 probs = {}
         out.append({
             **c,
             "task": task,
-            "confidence": confidence,
+            "confidence": round(float(confidence), 3),
+            "confidence_label": _confidence_label(confidence),
             "task_probabilities": probs,
             "combined_score": float(c["heuristic_score"]),
             "features_used_landmarkers": bool(full),
@@ -228,38 +290,65 @@ def rank_target_candidates(df: pd.DataFrame, bundle: dict | None = None,
     return out
 
 
-def infer_target_and_task(df: pd.DataFrame, bundle: dict | None = None) -> dict:
-    """Return the best target/task guess plus alternatives and a reason."""
+def recommend_task_and_target(df: pd.DataFrame, bundle: dict | None = None) -> dict:
+    """Return an advisory recommendation; never executes an analysis."""
+    if df is None or len(df) == 0 or len(df.columns) == 0:
+        raise ValueError("Cannot recommend a task for an empty table")
     candidates = rank_target_candidates(df, bundle=bundle)
+    identifiers = detect_identifier_candidates(df)
+    characteristics = {
+        "n_rows": int(len(df)),
+        "n_cols": int(df.shape[1]),
+        "numeric_columns": int(df.select_dtypes(include=[np.number]).shape[1]),
+        "categorical_columns": int(df.select_dtypes(exclude=[np.number]).shape[1]),
+        "missing_rate": float(df.isna().mean().mean()),
+        "potential_identifiers": identifiers,
+    }
     if not candidates:
         return {
             "task": "clustering",
             "target": None,
-            "confidence": 0.90,
-            "target_confidence": 0.90,
+            "confidence": 0.55,
+            "confidence_label": "low",
+            "target_confidence": 0.55,
             "rule": "clustering_rule",
-            "reason": "No plausible prediction-target column was found, so this is treated as clustering.",
+            "reason": ("I could not identify a sufficiently plausible prediction target. "
+                       "Therefore, I recommend clustering as a possible unsupervised learning task."),
             "candidates": [],
+            "characteristics": characteristics,
+            "advisory": True,
         }
     best = candidates[0]
-    # A very weak best candidate is treated as no target: the user gets
-    # clustering, not a fabricated supervised problem.
     if best["combined_score"] < 0.65:
         return {
             "task": "clustering",
             "target": None,
-            "confidence": 0.60,
-            "target_confidence": 1.0 - best["combined_score"],
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "target_confidence": round(1.0 - best["combined_score"], 3),
             "rule": "clustering_rule",
-            "reason": "No column was convincing enough as a target; treated as clustering.",
+            "reason": ("I could not identify a sufficiently plausible prediction target. "
+                       "Therefore, I recommend clustering as a possible unsupervised learning task. "
+                       "The closest candidate was weak."),
             "candidates": candidates[:5],
+            "characteristics": characteristics,
+            "advisory": True,
         }
     return {
         "task": best["task"],
         "target": best["column"],
         "confidence": float(best["confidence"]),
+        "confidence_label": best["confidence_label"],
         "target_confidence": float(best["combined_score"]),
         "rule": "learned+heuristic" if best.get("task_probabilities") else "heuristic",
         "reason": "; ".join(best["reasons"]),
         "candidates": candidates[:8],
+        "characteristics": characteristics,
+        "advisory": True,
+        "suggested_target_profile": best.get("profile"),
     }
+
+
+def infer_target_and_task(df: pd.DataFrame, bundle: dict | None = None) -> dict:
+    """Backwards-compatible wrapper around the advisory recommender."""
+    return recommend_task_and_target(df, bundle=bundle)

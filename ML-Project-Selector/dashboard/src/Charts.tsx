@@ -125,13 +125,7 @@ export function ScatterChart({
           );
         })}
         {isRegression && (
-          <line
-            x1={sx(xMin)}
-            y1={sy(yMin)}
-            x2={sx(xMax)}
-            y2={sy(yMax)}
-            className="diagonal"
-          />
+          <line x1={sx(xMin)} y1={sy(yMin)} x2={sx(xMax)} y2={sy(yMax)} className="diagonal" />
         )}
         {raw.map((p, i) => {
           const color = isRegression
@@ -182,6 +176,229 @@ export function ScatterChart({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function heatColor(v: number | null, diverging: boolean): string {
+  if (v === null || !Number.isFinite(v)) return "var(--surface-2, #f2f4f7)";
+  if (diverging) {
+    const clamped = Math.max(-1, Math.min(1, v));
+    const a = Math.max(0.05, Math.abs(clamped));
+    return clamped >= 0
+      ? `rgba(196, 78, 82, ${a})`
+      : `rgba(76, 114, 176, ${a})`;
+  }
+  const clamped = Math.max(0, Math.min(1, v));
+  return `rgba(76, 114, 176, ${Math.max(0.05, clamped)})`;
+}
+
+export function Heatmap({
+  labels,
+  values,
+  diverging,
+  ariaLabel,
+}: {
+  labels: string[];
+  values: Array<Array<number | null>>;
+  diverging: boolean;
+  ariaLabel: string;
+}) {
+  if (!labels.length || !values.length) return <div className="empty">—</div>;
+  return (
+    <div className="heatmap-wrap">
+      <table className="heatmap-table" aria-label={ariaLabel}>
+        <thead>
+          <tr>
+            <th className="heatmap-corner" />
+            {labels.map((l) => (
+              <th key={l} title={l} scope="col">{l}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {values.map((row, i) => (
+            <tr key={labels[i] ?? i}>
+              <th scope="row" title={labels[i]}>{labels[i]}</th>
+              {row.map((v, j) => (
+                <td
+                  key={`${i}-${j}`}
+                  title={`${labels[i]} × ${labels[j]}: ${v === null ? "—" : v.toFixed(3)}`}
+                  style={{
+                    backgroundColor: heatColor(v, diverging),
+                    color: v !== null && Math.abs(v) > 0.55 ? "#fff" : "inherit",
+                  }}
+                >
+                  {v === null ? "" : v.toFixed(2)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function RocChart({
+  roc,
+  language,
+}: {
+  roc: { auc: number; fpr: number[]; tpr: number[]; classes?: string[] };
+  language: Language;
+}) {
+  const W = 460;
+  const H = 360;
+  const PAD = 48;
+  const sx = (v: number) => PAD + v * (W - PAD - 20);
+  const sy = (v: number) => H - PAD - v * (H - PAD - 20);
+  const path = roc.fpr
+    .map((f, i) => `${i === 0 ? "M" : "L"} ${sx(f).toFixed(1)} ${sy(roc.tpr[i]).toFixed(1)}`)
+    .join(" ");
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(language, "chartRoc")}>
+        <rect x={PAD} y={20} width={W - PAD - 20} height={H - PAD - 20} className="plot-bg" />
+        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} className="diagonal dashed" />
+        <path d={path} className="roc-curve" />
+        {[0, 0.5, 1].map((v) => (
+          <g key={v}>
+            <text x={sx(v)} y={H - PAD + 18} textAnchor="middle" className="tick">{v}</text>
+            <text x={PAD - 8} y={sy(v) + 4} textAnchor="end" className="tick">{v}</text>
+          </g>
+        ))}
+        <text x={(PAD + W - 20) / 2} y={H - 10} textAnchor="middle" className="axis-label">FPR</text>
+        <text
+          x={14}
+          y={(20 + H - PAD) / 2}
+          textAnchor="middle"
+          transform={`rotate(-90 14 ${(20 + H - PAD) / 2})`}
+          className="axis-label"
+        >TPR</text>
+      </svg>
+      <p className="muted small">ROC-AUC = {roc.auc.toFixed(4)}</p>
+    </div>
+  );
+}
+
+export function ResidualChart({
+  points,
+  language,
+}: {
+  points: Array<{ predicted: number; residual: number }>;
+  language: Language;
+}) {
+  if (points.length === 0) return <div className="empty">—</div>;
+  const W = 640;
+  const H = 360;
+  const PAD = 54;
+  const [xMin, xMax] = niceDomain(points.map((p) => p.predicted));
+  const [yMin, yMax] = niceDomain(points.map((p) => p.residual));
+  const sx = (v: number) => PAD + ((v - xMin) / (xMax - xMin || 1)) * (W - PAD - 18);
+  const sy = (v: number) => H - PAD - ((v - yMin) / (yMax - yMin || 1)) * (H - PAD - 18);
+  return (
+    <div className="scatter-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(language, "chartResiduals")}>
+        <rect x={PAD} y={18} width={W - PAD - 18} height={H - PAD - 18} className="plot-bg" />
+        <line x1={PAD} y1={sy(0)} x2={W - 18} y2={sy(0)} className="diagonal" />
+        {points.map((p, i) => (
+          <circle key={i} cx={sx(p.predicted)} cy={sy(p.residual)} r={3} fill="#4C72B0" fillOpacity={0.7} />
+        ))}
+        {[xMin, (xMin + xMax) / 2, xMax].map((v) => (
+          <text key={`x${v}`} x={sx(v)} y={H - PAD + 18} textAnchor="middle" className="tick">{fmt(v, 2)}</text>
+        ))}
+        {[yMin, 0, yMax].map((v) => (
+          <text key={`y${v}`} x={PAD - 8} y={sy(v) + 4} textAnchor="end" className="tick">{fmt(v, 2)}</text>
+        ))}
+        <text x={(PAD + W - 18) / 2} y={H - 12} textAnchor="middle" className="axis-label">{t(language, "predicted")}</text>
+        <text
+          x={14}
+          y={(18 + H - PAD) / 2}
+          textAnchor="middle"
+          transform={`rotate(-90 14 ${(18 + H - PAD) / 2})`}
+          className="axis-label"
+        >Residual</text>
+      </svg>
+    </div>
+  );
+}
+
+export function FeatureImportanceChart({
+  items,
+}: {
+  items: Array<{ feature: string; importance: number; std: number }>;
+}) {
+  if (!items.length) return null;
+  const maxAbs = Math.max(0.0001, ...items.map((i) => Math.abs(i.importance)));
+  return (
+    <div className="importance-list">
+      {items.map((it) => {
+        const width = Math.max(2, (Math.abs(it.importance) / maxAbs) * 100);
+        return (
+          <div className="importance-row" key={it.feature}>
+            <span className="importance-label" title={it.feature}>{it.feature}</span>
+            <div className="importance-track">
+              <div
+                className={`importance-bar ${it.importance < 0 ? "negative" : ""}`}
+                style={{ width: `${width}%` }}
+              />
+            </div>
+            <span className="importance-value">{it.importance.toFixed(4)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ClusterSweepChart({
+  sweep,
+  language,
+}: {
+  sweep: Array<{ k: number; inertia: number; silhouette: number }>;
+  language: Language;
+}) {
+  if (!sweep.length) return null;
+  const maxSil = Math.max(0.0001, ...sweep.map((s) => s.silhouette));
+  const W = 560;
+  const H = 280;
+  const PAD = 46;
+  const bw = (W - PAD - 20) / sweep.length;
+  const maxInertia = Math.max(1, ...sweep.map((s) => s.inertia));
+  const points = sweep.map((s, i) => {
+    const x = PAD + bw * i + bw / 2;
+    const y = H - PAD - (s.inertia / maxInertia) * (H - PAD - 30);
+    return `${x},${y}`;
+  }).join(" ");
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(language, "chartSweep")}>
+        {sweep.map((s, i) => {
+          const h = (s.silhouette / maxSil) * (H - PAD - 30);
+          return (
+            <g key={s.k}>
+              <rect
+                x={PAD + bw * i + bw * 0.18}
+                y={H - PAD - h}
+                width={bw * 0.64}
+                height={h}
+                fill="rgba(76,114,176,0.55)"
+              />
+              <text x={PAD + bw * i + bw / 2} y={H - PAD + 16} textAnchor="middle" className="tick">
+                {s.k}
+              </text>
+            </g>
+          );
+        })}
+        <polyline points={points} fill="none" stroke="#DD8452" strokeWidth={2} />
+        {[0, maxSil].map((v) => (
+          <text key={v} x={PAD - 8} y={H - PAD - (v / maxSil) * (H - PAD - 30) + 4} textAnchor="end" className="tick">
+            {v.toFixed(2)}
+          </text>
+        ))}
+        <text x={(PAD + W - 20) / 2} y={H - 8} textAnchor="middle" className="axis-label">k</text>
+        <text x={10} y={18} className="axis-label">silhouette (bars) · inertia (line)</text>
+      </svg>
     </div>
   );
 }

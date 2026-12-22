@@ -53,7 +53,9 @@ def test_preview_external_fixture(client, name, rows, cols, first_cols):
     assert body["file"]["columns_in_file"] == cols
     names = [c["name"] for c in body["columns"]]
     assert names[: len(first_cols)] == first_cols
-    assert len(body["head"]) == 5
+    assert len(body["head"]) == 10
+    assert body["preview"]["total_rows"] == rows
+    assert body["preview"]["total_columns"] == cols
 
 
 def test_messy_values_are_profiled_honestly(client):
@@ -69,10 +71,11 @@ def test_messy_values_are_profiled_honestly(client):
             files={"file": ("risk_factors_cervical_cancer.csv", fh)},
         ).json()
     c = {col["name"]: col for col in cerv["columns"]}
-    # "?" markers are parsed as literal strings (not silently coerced or
-    # counted as NaN), so the profile reports the column as non-numeric.
+    # "?" is now explicitly recognized as a missing-value token; the
+    # conversion is reported instead of leaving a hidden literal category.
     assert c["STDs: Time since first diagnosis"]["numeric"] is False
-    assert c["STDs: Time since first diagnosis"]["missing"] == 0
+    assert c["STDs: Time since first diagnosis"]["missing"] > 0
+    assert any(w["code"] == "missing_tokens_converted" for w in cerv["preview"]["parse"]["warnings"])
 
 
 def test_supervised_classification_on_mixed_fixture(client):
@@ -108,7 +111,7 @@ def test_supervised_regression_on_semicolon_fixture(client):
     assert out["metrics"]["rmse"] >= 0
     assert "rmse" in out["confidence_intervals"]["metrics"]
     assert out["model"]["source"] == "learned"
-    assert "تم اختيار مهمة انحدار" in out["explanation"]
+    assert "اخترت مهمة انحدار" in out["explanation"]
 
 
 def test_unsupervised_ignores_a_clear_target_fixture(client):

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 from sklearn.compose import ColumnTransformer
+from sklearn.base import clone
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import r2_score
@@ -157,6 +158,8 @@ def _landmarker_scores(df: pd.DataFrame, target: str) -> dict:
 
     These are *features*, not the final evaluation: the selector's own
     evaluation is grouped by dataset and happens in ``meta_model.py``.
+    Preprocessing is part of each CV pipeline, so imputation/scaling/encoding
+    statistics are fitted on training folds only.
     """
     out = {
         "landmarker_logistic_accuracy": float("nan"),
@@ -167,31 +170,37 @@ def _landmarker_scores(df: pd.DataFrame, target: str) -> dict:
     }
     if target not in df.columns:
         return out
-    d = df.sample(min(len(df), LANDMARKER_MAX_ROWS), random_state=SEED)
+    d = df.sample(min(len(df), LANDMARKER_MAX_ROWS), random_state=SEED).reset_index(drop=True)
     y_raw = d[target]
     if y_raw.isna().all():
         return out
     prep = _preprocessor(d, target)
-    try:
-        X = prep.fit_transform(d.drop(columns=[target]))
-    except Exception:
-        return out
 
     # Classification-style landmarkers: usable for categorical targets and
     # for low-cardinality numeric targets (a common classification shape).
     try:
-        y_codes = pd.factorize(y_raw)[0]
+        valid = y_raw.notna().to_numpy()
+        y_codes = pd.factorize(y_raw[valid])[0]
+        Xc = d.loc[valid].drop(columns=[target])
         counts = pd.Series(y_codes).value_counts()
         if 2 <= len(counts) <= 50 and counts.min() >= 3:
             cv = StratifiedKFold(3, shuffle=True, random_state=SEED)
-            logit = LogisticRegression(max_iter=500, random_state=SEED)
-            tree = DecisionTreeClassifier(max_depth=5, random_state=SEED)
+            logit = Pipeline([
+                ("prep", clone(prep)),
+                ("model", LogisticRegression(max_iter=500, random_state=SEED)),
+            ])
+            tree = Pipeline([
+                ("prep", clone(prep)),
+                ("model", DecisionTreeClassifier(max_depth=5, random_state=SEED)),
+            ])
             out["landmarker_logistic_accuracy"] = _finite(
-                cross_val_score(logit, X, y_codes, cv=cv, scoring="accuracy").mean())
+                cross_val_score(logit, Xc, y_codes, cv=cv, scoring="accuracy").mean())
             out["landmarker_tree_accuracy"] = _finite(
-                cross_val_score(tree, X, y_codes, cv=cv, scoring="accuracy").mean())
+                cross_val_score(tree, Xc, y_codes, cv=cv, scoring="accuracy").mean())
             out["landmarker_ridge_r2"] = _finite(
-                cross_val_score(Ridge(alpha=1.0), X, y_codes, cv=cv, scoring="r2").mean())
+                cross_val_score(
+                    Pipeline([("prep", clone(prep)), ("model", Ridge(alpha=1.0))]),
+                    Xc, y_codes, cv=cv, scoring="r2").mean())
     except Exception:
         pass
 
@@ -201,26 +210,34 @@ def _landmarker_scores(df: pd.DataFrame, target: str) -> dict:
         y_num = pd.to_numeric(y_raw, errors="coerce")
         if y_num.notna().sum() >= 20 and y_num.nunique() > 5:
             mask = y_num.notna().to_numpy()
-            Xr, yr = X[mask], y_num.to_numpy()[mask]
+            Xr = d.loc[mask].drop(columns=[target])
+            yr = y_num.to_numpy()[mask]
             cv = KFold(3, shuffle=True, random_state=SEED)
             out["landmarker_ridge_r2"] = _finite(
-                cross_val_score(Ridge(alpha=1.0), Xr, yr, cv=cv, scoring="r2").mean())
+                cross_val_score(
+                    Pipeline([("prep", clone(prep)), ("model", Ridge(alpha=1.0))]),
+                    Xr, yr, cv=cv, scoring="r2").mean())
             out["landmarker_tree_r2"] = _finite(
-                cross_val_score(DecisionTreeRegressor(max_depth=6, random_state=SEED),
-                                Xr, yr, cv=cv, scoring="r2").mean())
+                cross_val_score(
+                    Pipeline([("prep", clone(prep)),
+                              ("model", DecisionTreeRegressor(max_depth=6, random_state=SEED))]),
+                    Xr, yr, cv=cv, scoring="r2").mean())
             # Binned classification landmarker gives a scale-free signal.
             bins = min(5, int(y_num.nunique()))
             if bins >= 2:
                 b = pd.qcut(y_num, q=bins, duplicates="drop", labels=False)
                 if b.nunique() >= 2:
                     maskb = b.notna().to_numpy()
+                    Xb = d.loc[maskb].drop(columns=[target])
                     bc = b.to_numpy()[maskb]
                     cnt = pd.Series(bc).value_counts()
                     if cnt.min() >= 3:
                         cvb = StratifiedKFold(3, shuffle=True, random_state=SEED)
                         out["landmarker_binned_logistic_accuracy"] = _finite(
-                            cross_val_score(LogisticRegression(max_iter=500, random_state=SEED),
-                                            X[maskb], bc, cv=cvb, scoring="accuracy").mean())
+                            cross_val_score(
+                                Pipeline([("prep", clone(prep)),
+                                          ("model", LogisticRegression(max_iter=500, random_state=SEED))]),
+                                Xb, bc, cv=cvb, scoring="accuracy").mean())
     except Exception:
         pass
     return out
