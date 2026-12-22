@@ -1,0 +1,2443 @@
+{
+  "model_version": "meta-selector-1.0.0",
+  "bundle_path": "models/meta_selector_v1.joblib",
+  "metadata": {
+    "trained_at_utc": "2026-12-22T03:07:11.552439+00:00",
+    "n_datasets": 72,
+    "n_classification": 50,
+    "n_regression": 22,
+    "seed": 42,
+    "protocol": "leave-one-dataset-out; 3-fold algorithm labels on capped tables"
+  },
+  "evaluation": {
+    "task_detection": {
+      "n_datasets": 72,
+      "accuracy": 1.0,
+      "bootstrap": {
+        "n_resamples": 2000,
+        "confidence": 0.95,
+        "seed": 42,
+        "method": "percentile bootstrap over held-out datasets (mean statistic)",
+        "metrics": {
+          "accuracy": {
+            "estimate": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          }
+        }
+      },
+      "per_dataset": [
+        {
+          "dataset_id": 3,
+          "dataset_name": "kr-vs-kp",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 11,
+          "dataset_name": "balance-scale",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 14,
+          "dataset_name": "mfeat-fourier",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 15,
+          "dataset_name": "breast-w",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 16,
+          "dataset_name": "mfeat-karhunen",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 18,
+          "dataset_name": "mfeat-morphological",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 22,
+          "dataset_name": "mfeat-zernike",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 23,
+          "dataset_name": "cmc",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 28,
+          "dataset_name": "optdigits",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 29,
+          "dataset_name": "credit-approval",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 31,
+          "dataset_name": "credit-g",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 32,
+          "dataset_name": "pendigits",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 37,
+          "dataset_name": "diabetes",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 44,
+          "dataset_name": "spambase",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 46,
+          "dataset_name": "splice",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 50,
+          "dataset_name": "tic-tac-toe",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 54,
+          "dataset_name": "vehicle",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 182,
+          "dataset_name": "satimage",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 188,
+          "dataset_name": "eucalyptus",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 38,
+          "dataset_name": "sick",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 307,
+          "dataset_name": "vowel",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 458,
+          "dataset_name": "analcatdata_authorship",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 469,
+          "dataset_name": "analcatdata_dmft",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1049,
+          "dataset_name": "pc4",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1050,
+          "dataset_name": "pc3",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1053,
+          "dataset_name": "jm1",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1063,
+          "dataset_name": "kc2",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1067,
+          "dataset_name": "kc1",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1068,
+          "dataset_name": "pc1",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1510,
+          "dataset_name": "wdbc",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1489,
+          "dataset_name": "phoneme",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1494,
+          "dataset_name": "qsar-biodeg",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1497,
+          "dataset_name": "wall-robot-navigation",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1480,
+          "dataset_name": "ilpd",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1487,
+          "dataset_name": "ozone-level-8hr",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1475,
+          "dataset_name": "first-order-theorem-proving",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1462,
+          "dataset_name": "banknote-authentication",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 1464,
+          "dataset_name": "blood-transfusion-service-center",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 4534,
+          "dataset_name": "PhishingWebsites",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 6332,
+          "dataset_name": "cylinder-bands",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 4538,
+          "dataset_name": "GesturePhaseSegmentationProcessed",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 23381,
+          "dataset_name": "dresses-sales",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40499,
+          "dataset_name": "texture",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40966,
+          "dataset_name": "MiceProtein",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40982,
+          "dataset_name": "steel-plates-fault",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40994,
+          "dataset_name": "climate-model-simulation-crashes",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40983,
+          "dataset_name": "wilt",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40975,
+          "dataset_name": "car",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40984,
+          "dataset_name": "segment",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 40701,
+          "dataset_name": "churn",
+          "true_task": "classification",
+          "predicted_task": "classification",
+          "correct": true
+        },
+        {
+          "dataset_id": 44956,
+          "dataset_name": "abalone",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44957,
+          "dataset_name": "airfoil_self_noise",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44958,
+          "dataset_name": "auction_verification",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44959,
+          "dataset_name": "concrete_compressive_strength",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44966,
+          "dataset_name": "solar_flare",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44969,
+          "dataset_name": "naval_propulsion_plant",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44971,
+          "dataset_name": "white_wine",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44972,
+          "dataset_name": "red_wine",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44973,
+          "dataset_name": "grid_stability",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44978,
+          "dataset_name": "cpu_activity",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44980,
+          "dataset_name": "kin8nm",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44981,
+          "dataset_name": "pumadyn32nh",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44983,
+          "dataset_name": "miami_housing",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44990,
+          "dataset_name": "brazilian_houses",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 45012,
+          "dataset_name": "fifa",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 41021,
+          "dataset_name": "Moneyball",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44960,
+          "dataset_name": "energy_efficiency",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44962,
+          "dataset_name": "forest_fires",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44967,
+          "dataset_name": "student_performance_por",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44970,
+          "dataset_name": "QSAR_fish_toxicity",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 44994,
+          "dataset_name": "cars",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        },
+        {
+          "dataset_id": 45402,
+          "dataset_name": "space_ga",
+          "true_task": "regression",
+          "predicted_task": "regression",
+          "correct": true
+        }
+      ]
+    },
+    "algorithm_choice": {
+      "classification": {
+        "task": "classification",
+        "status": "ok",
+        "n_datasets": 50,
+        "top1_accuracy": 0.3,
+        "top3_accuracy": 0.72,
+        "mean_normalized_regret": 0.056249906888247624,
+        "median_normalized_regret": 0.007858720325654088,
+        "top3_mean_normalized_regret": 0.005799994144406775,
+        "baselines": {
+          "global_best_top1_accuracy": 0.26,
+          "global_best_mean_normalized_regret": 0.030968649073433312,
+          "simple_rule_top1_accuracy": 0.06,
+          "simple_rule_mean_normalized_regret": 0.11884862589428996,
+          "random_mean_normalized_regret": 0.12872640206204664,
+          "oracle_mean_normalized_regret": 0.0
+        },
+        "bootstrap": {
+          "n_resamples": 2000,
+          "confidence": 0.95,
+          "seed": 42,
+          "method": "percentile bootstrap over held-out datasets (mean statistic)",
+          "metrics": {
+            "top1_accuracy": {
+              "estimate": 0.3,
+              "low": 0.18,
+              "high": 0.44
+            },
+            "top3_accuracy": {
+              "estimate": 0.72,
+              "low": 0.58,
+              "high": 0.84
+            },
+            "mean_normalized_regret": {
+              "estimate": 0.056249906888247624,
+              "low": 0.03161669657845213,
+              "high": 0.08767064413635611
+            },
+            "top3_mean_normalized_regret": {
+              "estimate": 0.005799994144406775,
+              "low": 0.001489330471021886,
+              "high": 0.012624134518905922
+            },
+            "global_best_top1_accuracy": {
+              "estimate": 0.26,
+              "low": 0.14,
+              "high": 0.38
+            },
+            "global_best_mean_normalized_regret": {
+              "estimate": 0.030968649073433312,
+              "low": 0.020641137772977762,
+              "high": 0.042460410611356136
+            },
+            "simple_rule_top1_accuracy": {
+              "estimate": 0.06,
+              "low": 0.0,
+              "high": 0.12
+            },
+            "simple_rule_mean_normalized_regret": {
+              "estimate": 0.11884862589428996,
+              "low": 0.08196460708604097,
+              "high": 0.16173759337402036
+            },
+            "random_mean_normalized_regret": {
+              "estimate": 0.12872640206204664,
+              "low": 0.10791605485415429,
+              "high": 0.150322622890715
+            }
+          }
+        },
+        "per_dataset": [
+          {
+            "dataset_id": 3,
+            "dataset_name": "kr-vs-kp",
+            "true_best": "poly_logistic_regression",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "poly_logistic_regression",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.011371449621937035,
+            "normalized_regret": 0.011556821357672862,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0019913673164371204,
+            "global_best_normalized_regret": 0.002023829599453651,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.028764537609928698,
+            "simple_rule_normalized_regret": 0.029233442845555346,
+            "random_normalized_regret": 0.051463100624058
+          },
+          {
+            "dataset_id": 11,
+            "dataset_name": "balance-scale",
+            "true_best": "mlp",
+            "predicted": "logistic_regression",
+            "top3": [
+              "logistic_regression",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.3453486576793878,
+            "normalized_regret": 0.3630749098789403,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.3453486576793878,
+            "simple_rule_normalized_regret": 0.3630749098789403,
+            "random_normalized_regret": 0.2719675550464082
+          },
+          {
+            "dataset_id": 14,
+            "dataset_name": "mfeat-fourier",
+            "true_best": "rbf_svm",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.006295422007790541,
+            "global_best_normalized_regret": 0.007502357266626983,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.005053209983207907,
+            "simple_rule_normalized_regret": 0.006021992900618461,
+            "random_normalized_regret": 0.1960957046187118
+          },
+          {
+            "dataset_id": 15,
+            "dataset_name": "breast-w",
+            "true_best": "linear_svm",
+            "predicted": "logistic_regression",
+            "top3": [
+              "logistic_regression",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.003347956784836903,
+            "normalized_regret": 0.0034630591552783784,
+            "top3_normalized_regret": 0.0034630591552783784,
+            "global_best": "mlp",
+            "global_best_regret": 0.004599493519121367,
+            "global_best_normalized_regret": 0.00475762357900709,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.003347956784836903,
+            "simple_rule_normalized_regret": 0.0034630591552783784,
+            "random_normalized_regret": 0.007713598022018158
+          },
+          {
+            "dataset_id": 16,
+            "dataset_name": "mfeat-karhunen",
+            "true_best": "rbf_svm",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0113901157316737,
+            "global_best_normalized_regret": 0.011654961012364856,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.019190734422078748,
+            "simple_rule_normalized_regret": 0.019636961270375928,
+            "random_normalized_regret": 0.10019715952338996
+          },
+          {
+            "dataset_id": 18,
+            "dataset_name": "mfeat-morphological",
+            "true_best": "mlp",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.039437488678087385,
+            "normalized_regret": 0.05232833999098087,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.002922742468470574,
+            "simple_rule_normalized_regret": 0.0038780933249734544,
+            "random_normalized_regret": 0.17086409652810128
+          },
+          {
+            "dataset_id": 22,
+            "dataset_name": "mfeat-zernike",
+            "true_best": "rbf_svm",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "mlp"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.023583251229243207,
+            "global_best_normalized_regret": 0.028114450465478648,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.022613856738418314,
+            "simple_rule_normalized_regret": 0.02695880007915662,
+            "random_normalized_regret": 0.13082426646667772
+          },
+          {
+            "dataset_id": 23,
+            "dataset_name": "cmc",
+            "true_best": "rbf_svm",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "perceptron"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.023445313211346575,
+            "normalized_regret": 0.04406185034790943,
+            "top3_normalized_regret": 0.031206352338589968,
+            "global_best": "mlp",
+            "global_best_regret": 0.01660490194998343,
+            "global_best_normalized_regret": 0.031206352338589968,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.04373660901864668,
+            "simple_rule_normalized_regret": 0.08219621141047459,
+            "random_normalized_regret": 0.06675068809237741
+          },
+          {
+            "dataset_id": 28,
+            "dataset_name": "optdigits",
+            "true_best": "poly_logistic_regression",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "linear_svm"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0032007889253637956,
+            "normalized_regret": 0.0032772099976297498,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.012592502544065076,
+            "global_best_normalized_regret": 0.012893157341794307,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.019219446601275614,
+            "simple_rule_normalized_regret": 0.019678324319199733,
+            "random_normalized_regret": 0.07970445958972328
+          },
+          {
+            "dataset_id": 29,
+            "dataset_name": "credit-approval",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "poly_logistic_regression",
+              "logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.014265750206328587,
+            "global_best_normalized_regret": 0.01628158000996401,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.014626071437129573,
+            "simple_rule_normalized_regret": 0.016692816633606306,
+            "random_normalized_regret": 0.03245185220040424
+          },
+          {
+            "dataset_id": 31,
+            "dataset_name": "credit-g",
+            "true_best": "random_forest",
+            "predicted": "logistic_regression",
+            "top3": [
+              "logistic_regression",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.045252279238971904,
+            "normalized_regret": 0.06846307651267727,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.03361346164258694,
+            "global_best_normalized_regret": 0.05085447705605238,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.045252279238971904,
+            "simple_rule_normalized_regret": 0.06846307651267727,
+            "random_normalized_regret": 0.08637346448096868
+          },
+          {
+            "dataset_id": 32,
+            "dataset_name": "pendigits",
+            "true_best": "rbf_svm",
+            "predicted": "poly_logistic_regression",
+            "top3": [
+              "poly_logistic_regression",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.0014767209322564812,
+            "normalized_regret": 0.0015025354586329597,
+            "top3_normalized_regret": 0.0007929630037718734,
+            "global_best": "mlp",
+            "global_best_regret": 0.0007793393889288236,
+            "global_best_normalized_regret": 0.0007929630037718734,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.05281283022904604,
+            "simple_rule_normalized_regret": 0.05373605016125148,
+            "random_normalized_regret": 0.10447265986573775
+          },
+          {
+            "dataset_id": 37,
+            "dataset_name": "diabetes",
+            "true_best": "logistic_regression",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "rbf_svm"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.017985160168995984,
+            "normalized_regret": 0.02443966972035041,
+            "top3_normalized_regret": 0.02443966972035041,
+            "global_best": "mlp",
+            "global_best_regret": 0.01915781101349867,
+            "global_best_normalized_regret": 0.026033161191521194,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.03610561854093387
+          },
+          {
+            "dataset_id": 44,
+            "dataset_name": "spambase",
+            "true_best": "mlp",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "gaussian_nb"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0006876950579934871,
+            "normalized_regret": 0.0007386168090085766,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.031211127635228486,
+            "simple_rule_normalized_regret": 0.03352221777884318,
+            "random_normalized_regret": 0.05849382811447359
+          },
+          {
+            "dataset_id": 46,
+            "dataset_name": "splice",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.06355300688802878,
+            "global_best_normalized_regret": 0.08647259970666905,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.09550274211990861,
+            "simple_rule_normalized_regret": 0.12994460521394613,
+            "random_normalized_regret": 0.13930077062708768
+          },
+          {
+            "dataset_id": 50,
+            "dataset_name": "tic-tac-toe",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.061480764437890745,
+            "global_best_normalized_regret": 0.0664042133025341,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.39929071031116514,
+            "simple_rule_normalized_regret": 0.4312663601313642,
+            "random_normalized_regret": 0.25839910651042347
+          },
+          {
+            "dataset_id": 54,
+            "dataset_name": "vehicle",
+            "true_best": "poly_logistic_regression",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0922590679084383,
+            "normalized_regret": 0.10980509655100076,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.010955814233820416,
+            "global_best_normalized_regret": 0.013039414628959725,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0651328319048311,
+            "simple_rule_normalized_regret": 0.07751993444208584,
+            "random_normalized_regret": 0.15262576930996322
+          },
+          {
+            "dataset_id": 182,
+            "dataset_name": "satimage",
+            "true_best": "random_forest",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.01737249526232776,
+            "normalized_regret": 0.019900021850733106,
+            "top3_normalized_regret": 0.013120113021185289,
+            "global_best": "mlp",
+            "global_best_regret": 0.011453711107023201,
+            "global_best_normalized_regret": 0.013120113021185289,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.08672686653811446,
+            "simple_rule_normalized_regret": 0.09934476959660664,
+            "random_normalized_regret": 0.06199169231690297
+          },
+          {
+            "dataset_id": 188,
+            "dataset_name": "eucalyptus",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.027624560169561718,
+            "global_best_normalized_regret": 0.04463263114867216,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.02151589152145872,
+            "simple_rule_normalized_regret": 0.03476293719131259,
+            "random_normalized_regret": 0.11963020372780478
+          },
+          {
+            "dataset_id": 38,
+            "dataset_name": "sick",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "perceptron"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.08189423142584751,
+            "global_best_normalized_regret": 0.08774232598911524,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.11201795095718425,
+            "simple_rule_normalized_regret": 0.12001719044665018,
+            "random_normalized_regret": 0.15096452422999448
+          },
+          {
+            "dataset_id": 307,
+            "dataset_name": "vowel",
+            "true_best": "mlp",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.049482923996524986,
+            "normalized_regret": 0.051206004903022455,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.2969704422688427,
+            "simple_rule_normalized_regret": 0.3073114661522229,
+            "random_normalized_regret": 0.17678223276108615
+          },
+          {
+            "dataset_id": 458,
+            "dataset_name": "analcatdata_authorship",
+            "true_best": "logistic_regression",
+            "predicted": "linear_svm",
+            "top3": [
+              "linear_svm",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.0027916695233862754,
+            "normalized_regret": 0.0028104584577104312,
+            "top3_normalized_regret": 0.0027858465264527133,
+            "global_best": "mlp",
+            "global_best_regret": 0.0027672221318173484,
+            "global_best_normalized_regret": 0.0027858465264527133,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.024131458338164616
+          },
+          {
+            "dataset_id": 469,
+            "dataset_name": "analcatdata_dmft",
+            "true_best": "mlp",
+            "predicted": "poly_logistic_regression",
+            "top3": [
+              "poly_logistic_regression",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.022420489511041336,
+            "normalized_regret": 0.08941672344021089,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.040747770972460795,
+            "simple_rule_normalized_regret": 0.16250903737205485,
+            "random_normalized_regret": 0.23970762967002007
+          },
+          {
+            "dataset_id": 1049,
+            "dataset_name": "pc4",
+            "true_best": "mlp",
+            "predicted": "mlp",
+            "top3": [
+              "mlp",
+              "perceptron",
+              "random_forest"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.05772436382634083,
+            "simple_rule_normalized_regret": 0.07216221116163585,
+            "random_normalized_regret": 0.11523306844985745
+          },
+          {
+            "dataset_id": 1050,
+            "dataset_name": "pc3",
+            "true_best": "mlp",
+            "predicted": "gaussian_nb",
+            "top3": [
+              "gaussian_nb",
+              "mlp",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.17674053823127595,
+            "normalized_regret": 0.2828034372766366,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.07824799897611634,
+            "simple_rule_normalized_regret": 0.12520502252577467,
+            "random_normalized_regret": 0.11940939941587674
+          },
+          {
+            "dataset_id": 1053,
+            "dataset_name": "jm1",
+            "true_best": "gaussian_nb",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "knn",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.004172533203807838,
+            "normalized_regret": 0.0069645076021268995,
+            "top3_normalized_regret": 0.0069645076021268995,
+            "global_best": "mlp",
+            "global_best_regret": 0.012098929428913219,
+            "global_best_normalized_regret": 0.020194707116617985,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.041233888740687785,
+            "simple_rule_normalized_regret": 0.06882479241572032,
+            "random_normalized_regret": 0.0987339585611958
+          },
+          {
+            "dataset_id": 1063,
+            "dataset_name": "kc2",
+            "true_best": "knn",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "mlp",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.13066500911739376,
+            "normalized_regret": 0.18098688052918274,
+            "top3_normalized_regret": 0.00736352261675877,
+            "global_best": "mlp",
+            "global_best_regret": 0.04348784577022391,
+            "global_best_normalized_regret": 0.06023593921625733,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.016390630322895783,
+            "simple_rule_normalized_regret": 0.022703010332190368,
+            "random_normalized_regret": 0.06074083190162699
+          },
+          {
+            "dataset_id": 1067,
+            "dataset_name": "kc1",
+            "true_best": "perceptron",
+            "predicted": "gaussian_nb",
+            "top3": [
+              "gaussian_nb",
+              "perceptron",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.010042954992683928,
+            "normalized_regret": 0.015328812849658814,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.018101086801071475,
+            "global_best_normalized_regret": 0.027628140537439772,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.05054080872604738,
+            "simple_rule_normalized_regret": 0.07714169771709199,
+            "random_normalized_regret": 0.05553362499512234
+          },
+          {
+            "dataset_id": 1068,
+            "dataset_name": "pc1",
+            "true_best": "random_forest",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "gaussian_nb",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.16619499106937274,
+            "normalized_regret": 0.23823445581781716,
+            "top3_normalized_regret": 0.1308913656808107,
+            "global_best": "mlp",
+            "global_best_regret": 0.11333725173424292,
+            "global_best_normalized_regret": 0.1624648150769098,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.11950960384205978,
+            "simple_rule_normalized_regret": 0.17131265661569545,
+            "random_normalized_regret": 0.16948774894939048
+          },
+          {
+            "dataset_id": 1510,
+            "dataset_name": "wdbc",
+            "true_best": "rbf_svm",
+            "predicted": "linear_svm",
+            "top3": [
+              "linear_svm",
+              "mlp",
+              "logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.007521164405298153,
+            "normalized_regret": 0.007710806930402942,
+            "top3_normalized_regret": 0.001929830402418611,
+            "global_best": "mlp",
+            "global_best_regret": 0.005881881604626549,
+            "global_best_normalized_regret": 0.006030190406264101,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0018823674178254368,
+            "simple_rule_normalized_regret": 0.001929830402418611,
+            "random_normalized_regret": 0.022928320066395235
+          },
+          {
+            "dataset_id": 1489,
+            "dataset_name": "phoneme",
+            "true_best": "random_forest",
+            "predicted": "logistic_regression",
+            "top3": [
+              "logistic_regression",
+              "mlp",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.16893520177192045,
+            "normalized_regret": 0.1985240157630676,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.028602847021719446,
+            "global_best_normalized_regret": 0.03361260408398949,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.16893520177192045,
+            "simple_rule_normalized_regret": 0.1985240157630676,
+            "random_normalized_regret": 0.09739737302237303
+          },
+          {
+            "dataset_id": 1494,
+            "dataset_name": "qsar-biodeg",
+            "true_best": "mlp",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.005504250071097783,
+            "normalized_regret": 0.006392502628961224,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.009264822832046993,
+            "simple_rule_normalized_regret": 0.010759940690505055,
+            "random_normalized_regret": 0.06764822960237879
+          },
+          {
+            "dataset_id": 1497,
+            "dataset_name": "wall-robot-navigation",
+            "true_best": "random_forest",
+            "predicted": "logistic_regression",
+            "top3": [
+              "logistic_regression",
+              "random_forest",
+              "perceptron"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.38392698922768465,
+            "normalized_regret": 0.39034491720733466,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.16747627307682666,
+            "global_best_normalized_regret": 0.17027589563284823,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.38392698922768465,
+            "simple_rule_normalized_regret": 0.39034491720733466,
+            "random_normalized_regret": 0.26975122962931336
+          },
+          {
+            "dataset_id": 1480,
+            "dataset_name": "ilpd",
+            "true_best": "perceptron",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.029235620378473826,
+            "normalized_regret": 0.04701331943294552,
+            "top3_normalized_regret": 0.04701331943294552,
+            "global_best": "mlp",
+            "global_best_regret": 0.03489540859647522,
+            "global_best_normalized_regret": 0.05611473161339781,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.05970501979080345,
+            "simple_rule_normalized_regret": 0.09601065860200178,
+            "random_normalized_regret": 0.11940428463093804
+          },
+          {
+            "dataset_id": 1487,
+            "dataset_name": "ozone-level-8hr",
+            "true_best": "perceptron",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0019481545879371787,
+            "global_best_normalized_regret": 0.0029964938007700148,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.017310640172280345,
+            "simple_rule_normalized_regret": 0.02662582645380455,
+            "random_normalized_regret": 0.13676585479026948
+          },
+          {
+            "dataset_id": 1475,
+            "dataset_name": "first-order-theorem-proving",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "perceptron"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.043891256492200936,
+            "global_best_normalized_regret": 0.10452040709780447,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.12468151339054434,
+            "simple_rule_normalized_regret": 0.2969102180855924,
+            "random_normalized_regret": 0.2759177297174637
+          },
+          {
+            "dataset_id": 1462,
+            "dataset_name": "banknote-authentication",
+            "true_best": "mlp",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "linear_svm",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.019125385050483334,
+            "simple_rule_normalized_regret": 0.019125385050483334,
+            "random_normalized_regret": 0.033970951466202236
+          },
+          {
+            "dataset_id": 1464,
+            "dataset_name": "blood-transfusion-service-center",
+            "true_best": "mlp",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "mlp",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.07917949122313273,
+            "normalized_regret": 0.11856134776125386,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.14076619437679916,
+            "simple_rule_normalized_regret": 0.21077970402088206,
+            "random_normalized_regret": 0.09994174419295168
+          },
+          {
+            "dataset_id": 4534,
+            "dataset_name": "PhishingWebsites",
+            "true_best": "random_forest",
+            "predicted": "poly_logistic_regression",
+            "top3": [
+              "poly_logistic_regression",
+              "gaussian_nb",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.013460941738804633,
+            "normalized_regret": 0.014231220526882506,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.014176351538890963,
+            "global_best_normalized_regret": 0.014987568398352129,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0175305523225201,
+            "simple_rule_normalized_regret": 0.01853370744044171,
+            "random_normalized_regret": 0.06888931220162589
+          },
+          {
+            "dataset_id": 6332,
+            "dataset_name": "cylinder-bands",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.03605951392288442,
+            "global_best_normalized_regret": 0.046853852781731924,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.09613525970239711,
+            "simple_rule_normalized_regret": 0.1249131453868854,
+            "random_normalized_regret": 0.1507937545631522
+          },
+          {
+            "dataset_id": 4538,
+            "dataset_name": "GesturePhaseSegmentationProcessed",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "rbf_svm"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.025295562348695788,
+            "global_best_normalized_regret": 0.05767644276003313,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.1102086866680363,
+            "simple_rule_normalized_regret": 0.25128696174628246,
+            "random_normalized_regret": 0.24093191280131646
+          },
+          {
+            "dataset_id": 23381,
+            "dataset_name": "dresses-sales",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "rbf_svm",
+              "mlp"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.03811698898113858,
+            "global_best_normalized_regret": 0.06543109857020024,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.07854880834916778,
+            "simple_rule_normalized_regret": 0.13483580311680338,
+            "random_normalized_regret": 0.12333668095917019
+          },
+          {
+            "dataset_id": 40499,
+            "dataset_name": "texture",
+            "true_best": "linear_svm",
+            "predicted": "poly_logistic_regression",
+            "top3": [
+              "poly_logistic_regression",
+              "rbf_svm",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.007963794009350877,
+            "normalized_regret": 0.008006633720905236,
+            "top3_normalized_regret": 0.001996136173721201,
+            "global_best": "mlp",
+            "global_best_regret": 0.001985455792816282,
+            "global_best_normalized_regret": 0.001996136173721201,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.011353376359798495,
+            "simple_rule_normalized_regret": 0.01141444968337401,
+            "random_normalized_regret": 0.10049939904080045
+          },
+          {
+            "dataset_id": 40966,
+            "dataset_name": "MiceProtein",
+            "true_best": "mlp",
+            "predicted": "rbf_svm",
+            "top3": [
+              "rbf_svm",
+              "poly_logistic_regression",
+              "random_forest"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.009346060624012109,
+            "normalized_regret": 0.00939220521893051,
+            "top3_normalized_regret": 0.0036916343143165264,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.027848410614092156,
+            "simple_rule_normalized_regret": 0.027985907435331147,
+            "random_normalized_regret": 0.13421767811202123
+          },
+          {
+            "dataset_id": 40982,
+            "dataset_name": "steel-plates-fault",
+            "true_best": "random_forest",
+            "predicted": "mlp",
+            "top3": [
+              "mlp",
+              "random_forest",
+              "logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.029164369858192707,
+            "normalized_regret": 0.038421507855753316,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.029164369858192707,
+            "global_best_normalized_regret": 0.038421507855753316,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.044547655043861156,
+            "simple_rule_normalized_regret": 0.05868764134268753,
+            "random_normalized_regret": 0.19245202635731892
+          },
+          {
+            "dataset_id": 40994,
+            "dataset_name": "climate-model-simulation-crashes",
+            "true_best": "logistic_regression",
+            "predicted": "mlp",
+            "top3": [
+              "mlp",
+              "logistic_regression",
+              "perceptron"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.06507212987600786,
+            "normalized_regret": 0.07907601038642706,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.06507212987600786,
+            "global_best_normalized_regret": 0.07907601038642706,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.09885372226104283
+          },
+          {
+            "dataset_id": 40983,
+            "dataset_name": "wilt",
+            "true_best": "mlp",
+            "predicted": "perceptron",
+            "top3": [
+              "perceptron",
+              "random_forest",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.2818594525819794,
+            "normalized_regret": 0.30041542553098305,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.406910309437131,
+            "simple_rule_normalized_regret": 0.43369889724363714,
+            "random_normalized_regret": 0.2472590249140807
+          },
+          {
+            "dataset_id": 40975,
+            "dataset_name": "car",
+            "true_best": "mlp",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "mlp",
+              "poly_logistic_regression"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0030012906930485528,
+            "normalized_regret": 0.0032451350563254123,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.6029638586376949,
+            "simple_rule_normalized_regret": 0.6519525615744045,
+            "random_normalized_regret": 0.34031233121537685
+          },
+          {
+            "dataset_id": 40984,
+            "dataset_name": "segment",
+            "true_best": "random_forest",
+            "predicted": "poly_logistic_regression",
+            "top3": [
+              "poly_logistic_regression",
+              "rbf_svm",
+              "mlp"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.019138837469737102,
+            "normalized_regret": 0.020797807885027806,
+            "top3_normalized_regret": 0.014341387231611888,
+            "global_best": "mlp",
+            "global_best_regret": 0.013197423537793962,
+            "global_best_normalized_regret": 0.014341387231611888,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.06799717321157184,
+            "simple_rule_normalized_regret": 0.07389122497201792,
+            "random_normalized_regret": 0.13571335530402112
+          },
+          {
+            "dataset_id": 40701,
+            "dataset_name": "churn",
+            "true_best": "random_forest",
+            "predicted": "random_forest",
+            "top3": [
+              "random_forest",
+              "perceptron",
+              "mlp"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "mlp",
+            "global_best_regret": 0.06626475684778088,
+            "global_best_normalized_regret": 0.07926246774332237,
+            "simple_rule": "logistic_regression",
+            "simple_rule_regret": 0.2321107514177868,
+            "simple_rule_normalized_regret": 0.2776388509112406,
+            "random_normalized_regret": 0.1431851167756183
+          }
+        ],
+        "model_beats_global_best": false,
+        "model_beats_simple_rule": true,
+        "selected_method": "baseline"
+      },
+      "regression": {
+        "task": "regression",
+        "status": "ok",
+        "n_datasets": 22,
+        "top1_accuracy": 0.22727272727272727,
+        "top3_accuracy": 0.7727272727272727,
+        "mean_normalized_regret": 0.2604061592178634,
+        "median_normalized_regret": 0.008571122912905673,
+        "top3_mean_normalized_regret": 0.045186064424900585,
+        "baselines": {
+          "global_best_top1_accuracy": 0.3181818181818182,
+          "global_best_mean_normalized_regret": 4.792966561433528,
+          "simple_rule_top1_accuracy": 0.2727272727272727,
+          "simple_rule_mean_normalized_regret": 6.78015993887826,
+          "random_mean_normalized_regret": 8.436174648975445,
+          "oracle_mean_normalized_regret": 0.0
+        },
+        "bootstrap": {
+          "n_resamples": 2000,
+          "confidence": 0.95,
+          "seed": 42,
+          "method": "percentile bootstrap over held-out datasets (mean statistic)",
+          "metrics": {
+            "top1_accuracy": {
+              "estimate": 0.22727272727272727,
+              "low": 0.045454545454545456,
+              "high": 0.4090909090909091
+            },
+            "top3_accuracy": {
+              "estimate": 0.7727272727272727,
+              "low": 0.5909090909090909,
+              "high": 0.9102272727272664
+            },
+            "mean_normalized_regret": {
+              "estimate": 0.2604061592178634,
+              "low": 0.021051558028857085,
+              "high": 0.6438854354105783
+            },
+            "top3_mean_normalized_regret": {
+              "estimate": 0.045186064424900585,
+              "low": 0.0007642794653287094,
+              "high": 0.13200926552998907
+            },
+            "global_best_top1_accuracy": {
+              "estimate": 0.3181818181818182,
+              "low": 0.13636363636363635,
+              "high": 0.5
+            },
+            "global_best_mean_normalized_regret": {
+              "estimate": 4.792966561433528,
+              "low": 0.19735830349235362,
+              "high": 13.332933275079787
+            },
+            "simple_rule_top1_accuracy": {
+              "estimate": 0.2727272727272727,
+              "low": 0.09090909090909091,
+              "high": 0.45454545454545453
+            },
+            "simple_rule_mean_normalized_regret": {
+              "estimate": 6.78015993887826,
+              "low": 0.12390234858938792,
+              "high": 19.87370207881458
+            },
+            "random_mean_normalized_regret": {
+              "estimate": 8.436174648975445,
+              "low": 0.20473113826913636,
+              "high": 24.419166014071283
+            }
+          }
+        },
+        "per_dataset": [
+          {
+            "dataset_id": 44956,
+            "dataset_name": "abalone",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "ridge",
+              "lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.03579176408834961,
+            "normalized_regret": 0.016814148237231607,
+            "top3_normalized_regret": 0.016814148237231607,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.08070086183618752,
+            "simple_rule_normalized_regret": 0.03791141030200539,
+            "random_normalized_regret": 0.09443142552102657
+          },
+          {
+            "dataset_id": 44957,
+            "dataset_name": "airfoil_self_noise",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "poly_ridge",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0009625706950959767,
+            "normalized_regret": 0.00023097226903950316,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.653456555913503,
+            "simple_rule_normalized_regret": 0.1567992296119421,
+            "random_normalized_regret": 0.15951331225593976
+          },
+          {
+            "dataset_id": 44958,
+            "dataset_name": "auction_verification",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "ridge",
+              "poly_lasso"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 1015.5391658633234,
+            "simple_rule_normalized_regret": 0.14052465305472,
+            "random_normalized_regret": 0.07031963527350327
+          },
+          {
+            "dataset_id": 44959,
+            "dataset_name": "concrete_compressive_strength",
+            "true_best": "poly_ols",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "poly_lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.011783274502082719,
+            "normalized_regret": 0.0015230617933169655,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.011783274502082719,
+            "global_best_normalized_regret": 0.0015230617933169655,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 2.8138391329187744,
+            "simple_rule_normalized_regret": 0.36370627495194363,
+            "random_normalized_regret": 0.06201524901904343
+          },
+          {
+            "dataset_id": 44966,
+            "dataset_name": "solar_flare",
+            "true_best": "ridge",
+            "predicted": "lasso",
+            "top3": [
+              "lasso",
+              "ridge",
+              "poly_ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.03686883252758155,
+            "normalized_regret": 0.046268350548810885,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.04409764665701743,
+            "global_best_normalized_regret": 0.05534011342447892,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.03814673028059701
+          },
+          {
+            "dataset_id": 44969,
+            "dataset_name": "naval_propulsion_plant",
+            "true_best": "poly_ols",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "poly_ridge",
+              "ridge"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.005099508928524007,
+            "global_best_normalized_regret": 89.33002729301359,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.00813403543872516,
+            "simple_rule_normalized_regret": 142.48697628106086,
+            "random_normalized_regret": 173.29934074392264
+          },
+          {
+            "dataset_id": 44971,
+            "dataset_name": "white_wine",
+            "true_best": "poly_ols",
+            "predicted": "ridge",
+            "top3": [
+              "ridge",
+              "poly_ridge",
+              "poly_ols"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.005841700224700097,
+            "normalized_regret": 0.007795991057792776,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0002546710144933906,
+            "global_best_normalized_regret": 0.00033986902362341184,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.005841700224700097,
+            "simple_rule_normalized_regret": 0.007795991057792776,
+            "random_normalized_regret": 0.04272722799206281
+          },
+          {
+            "dataset_id": 44972,
+            "dataset_name": "red_wine",
+            "true_best": "ridge",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "poly_ridge",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.029256822990133213,
+            "normalized_regret": 0.04486148368295905,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.026335482166389146,
+            "global_best_normalized_regret": 0.04038199239503094,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.12179864670846278
+          },
+          {
+            "dataset_id": 44973,
+            "dataset_name": "grid_stability",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "ridge"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.008775313750143,
+            "simple_rule_normalized_regret": 0.6660985146567027,
+            "random_normalized_regret": 0.503175924032575
+          },
+          {
+            "dataset_id": 44978,
+            "dataset_name": "cpu_activity",
+            "true_best": "poly_lasso",
+            "predicted": "ridge",
+            "top3": [
+              "ridge",
+              "poly_ridge",
+              "poly_ols"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 5.47586579118692,
+            "normalized_regret": 1.361466159657577,
+            "top3_normalized_regret": 0.8865352065470036,
+            "global_best": "poly_ridge",
+            "global_best_regret": 3.5656764406355403,
+            "global_best_normalized_regret": 0.8865352065470036,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 5.47586579118692,
+            "simple_rule_normalized_regret": 1.361466159657577,
+            "random_normalized_regret": 0.8579752439369125
+          },
+          {
+            "dataset_id": 44980,
+            "dataset_name": "kin8nm",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "ridge"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.020949790805442514,
+            "simple_rule_normalized_regret": 0.11489155406647376,
+            "random_normalized_regret": 0.18665869024714107
+          },
+          {
+            "dataset_id": 44981,
+            "dataset_name": "pumadyn32nh",
+            "true_best": "ridge",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.017402563944435984,
+            "normalized_regret": 0.5196005584946581,
+            "top3_normalized_regret": 0.07583768145031337,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.017402563944435984,
+            "global_best_normalized_regret": 0.5196005584946581,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.3273591483064784
+          },
+          {
+            "dataset_id": 44983,
+            "dataset_name": "miami_housing",
+            "true_best": "poly_ridge",
+            "predicted": "poly_lasso",
+            "top3": [
+              "poly_lasso",
+              "poly_ridge",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 1128.2262644900038,
+            "normalized_regret": 0.00934625476801857,
+            "top3_normalized_regret": 0.0,
+            "global_best": "ridge",
+            "global_best_regret": 66157.50723041999,
+            "global_best_normalized_regret": 0.5480504548190425,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 66157.50723041999,
+            "simple_rule_normalized_regret": 0.5480504548190425,
+            "random_normalized_regret": 0.3081400575339516
+          },
+          {
+            "dataset_id": 44990,
+            "dataset_name": "brazilian_houses",
+            "true_best": "ridge",
+            "predicted": "lasso",
+            "top3": [
+              "lasso",
+              "poly_lasso",
+              "poly_ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 3.9000881091419615,
+            "normalized_regret": 0.0010787183830747531,
+            "top3_normalized_regret": 0.0010787183830747531,
+            "global_best": "poly_ridge",
+            "global_best_regret": 37771.34042800583,
+            "global_best_normalized_regret": 10.447107381383884,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 6.2707079654417415
+          },
+          {
+            "dataset_id": 45012,
+            "dataset_name": "fifa",
+            "true_best": "poly_ridge",
+            "predicted": "poly_lasso",
+            "top3": [
+              "poly_lasso",
+              "poly_ridge",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 934.2145758149163,
+            "normalized_regret": 0.08234462616880257,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 1216.63996111083,
+            "simple_rule_normalized_regret": 0.10723849249762282,
+            "random_normalized_regret": 0.09467150489251548
+          },
+          {
+            "dataset_id": 41021,
+            "dataset_name": "Moneyball",
+            "true_best": "ridge",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "poly_lasso",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 1.3800699186837022,
+            "normalized_regret": 0.06557013133072685,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 1.1882321030725613,
+            "global_best_normalized_regret": 0.05645549837370983,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.018991044412884423
+          },
+          {
+            "dataset_id": 44960,
+            "dataset_name": "energy_efficiency",
+            "true_best": "poly_ols",
+            "predicted": "poly_lasso",
+            "top3": [
+              "poly_lasso",
+              "poly_ols",
+              "poly_ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 2.667512032311035,
+            "normalized_regret": 3.495980941675172,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 1.3402336631445095,
+            "global_best_normalized_regret": 1.7564799284843042,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 2.1796132181208447,
+            "simple_rule_normalized_regret": 2.8565517900109234,
+            "random_normalized_regret": 2.1830081276356004
+          },
+          {
+            "dataset_id": 44962,
+            "dataset_name": "forest_fires",
+            "true_best": "lasso",
+            "predicted": "ridge",
+            "top3": [
+              "ridge",
+              "poly_ridge",
+              "poly_lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": false,
+            "regret": 0.8110382061366366,
+            "normalized_regret": 0.013827662730189675,
+            "top3_normalized_regret": 0.013827662730189675,
+            "global_best": "poly_ridge",
+            "global_best_regret": 22.497644790902356,
+            "global_best_normalized_regret": 0.38356990094717774,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.8110382061366366,
+            "simple_rule_normalized_regret": 0.013827662730189675,
+            "random_normalized_regret": 0.16407510389110852
+          },
+          {
+            "dataset_id": 44967,
+            "dataset_name": "student_performance_por",
+            "true_best": "ridge",
+            "predicted": "ridge",
+            "top3": [
+              "ridge",
+              "poly_ridge",
+              "poly_ols"
+            ],
+            "top1_correct": true,
+            "top3_correct": true,
+            "regret": 0.0,
+            "normalized_regret": 0.0,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 3.7663876701285903,
+            "global_best_normalized_regret": 1.3580264109524334,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.0,
+            "simple_rule_normalized_regret": 0.0,
+            "random_normalized_regret": 0.4100846410429228
+          },
+          {
+            "dataset_id": 44970,
+            "dataset_name": "QSAR_fish_toxicity",
+            "true_best": "poly_ridge",
+            "predicted": "poly_ols",
+            "top3": [
+              "poly_ols",
+              "poly_ridge",
+              "poly_lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.0003820628810352611,
+            "normalized_regret": 0.00039976011027045556,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.0,
+            "global_best_normalized_regret": 0.0,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.008341897413277621,
+            "simple_rule_normalized_regret": 0.008728295773618795,
+            "random_normalized_regret": 0.10803265404534426
+          },
+          {
+            "dataset_id": 44994,
+            "dataset_name": "cars",
+            "true_best": "poly_lasso",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "poly_lasso"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.5883949993558417,
+            "normalized_regret": 0.00020919185517947935,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.5883949993558417,
+            "global_best_normalized_regret": 0.00020919185517947935,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 492.1456482584249,
+            "simple_rule_normalized_regret": 0.1749723591981531,
+            "random_normalized_regret": 0.07027559992234647
+          },
+          {
+            "dataset_id": 45402,
+            "dataset_name": "space_ga",
+            "true_best": "poly_ols",
+            "predicted": "poly_ridge",
+            "top3": [
+              "poly_ridge",
+              "poly_ols",
+              "ridge"
+            ],
+            "top1_correct": false,
+            "top3_correct": true,
+            "regret": 0.008069684187125364,
+            "normalized_regret": 0.06161749003017431,
+            "top3_normalized_regret": 0.0,
+            "global_best": "poly_ridge",
+            "global_best_regret": 0.008069684187125364,
+            "global_best_normalized_regret": 0.06161749003017431,
+            "simple_rule": "ridge",
+            "simple_rule_regret": 0.015451092900525376,
+            "simple_rule_normalized_regret": 0.1179795318721844,
+            "random_normalized_regret": 0.20439360114501293
+          }
+        ],
+        "model_beats_global_best": true,
+        "model_beats_simple_rule": true,
+        "selected_method": "learned"
+      }
+    },
+    "n_datasets": 72,
+    "seed": 42
+  },
+  "baselines": {
+    "classification": {
+      "global_best": "mlp",
+      "simple_rule": "logistic_regression"
+    },
+    "regression": {
+      "global_best": "poly_ridge",
+      "simple_rule": "ridge"
+    }
+  },
+  "feature_importances": {
+    "classification": {
+      "mean_abs_corr": 0.07389602618994374,
+      "target_cv": 0.060437564677366225,
+      "n_rows_log": 0.05998754461249847,
+      "frac_abs_corr_gt_0_9": 0.0583124476843744,
+      "mean_abs_skew": 0.058116397766290226,
+      "mean_kurtosis": 0.050924707571606886,
+      "target_unique_ratio": 0.04627492318149916,
+      "max_cat_entropy": 0.04556324893118992,
+      "max_abs_skew": 0.041080951938211166,
+      "target_imbalance": 0.040894100359984024,
+      "max_abs_corr": 0.039830168267138956,
+      "target_std": 0.039608688185907334,
+      "target_entropy": 0.03811308856546859,
+      "duplicate_row_rate": 0.033094311923015166,
+      "max_unique_ratio": 0.032182850360389224,
+      "mean_unique_ratio": 0.031690950091664935,
+      "target_top_freq": 0.03017804376940997,
+      "mean_cat_entropy": 0.027981346343032277,
+      "target_skew": 0.027059219523544856,
+      "n_cols_log": 0.026286104860161467,
+      "target_abs_skew": 0.022508444167406983,
+      "target_range": 0.01925562750661891,
+      "categorical_ratio": 0.01826374980734576,
+      "numeric_ratio": 0.015748997998813217,
+      "n_cols_with_missing_ratio": 0.011683830123174109,
+      "bool_ratio": 0.010922729471305142,
+      "target_n_unique_log": 0.009398200638767576,
+      "target_corr_max_abs": 0.008496864563804394,
+      "max_col_missing_rate": 0.00836385126590221,
+      "missing_rate": 0.007489474616859449,
+      "target_corr_mean_abs": 0.006355545037305122,
+      "datetime_ratio": 0.0,
+      "constant_col_ratio": 0.0,
+      "target_missing_rate": 0.0,
+      "target_is_numeric": 0.0,
+      "target_is_integer_like": 0.0
+    },
+    "regression": {
+      "landmarker_tree_r2": 0.07030681696401073,
+      "landmarker_ridge_r2": 0.06932243163639322,
+      "mean_abs_skew": 0.06507844751068907,
+      "n_cols_log": 0.04288345875142301,
+      "landmarker_binned_logistic_accuracy": 0.042282290968725274,
+      "max_abs_corr": 0.04214647263414186,
+      "target_abs_skew": 0.04202070354986887,
+      "target_corr_max_abs": 0.03927724380535657,
+      "n_rows_log": 0.03618478933999477,
+      "target_corr_mean_abs": 0.03594083117930946,
+      "numeric_ratio": 0.03355753723991245,
+      "target_skew": 0.03173329549733515,
+      "mean_cat_entropy": 0.031173663163876736,
+      "categorical_ratio": 0.03052421808714339,
+      "target_cv": 0.030203681813531454,
+      "target_entropy": 0.028311315299314833,
+      "target_range": 0.027758635649178357,
+      "max_unique_ratio": 0.02657755257603855,
+      "mean_kurtosis": 0.02605534492282361,
+      "target_std": 0.02599904020027214,
+      "target_top_freq": 0.025721284638962328,
+      "mean_abs_corr": 0.025238406748120723,
+      "target_unique_ratio": 0.02444556125688288,
+      "max_abs_skew": 0.023798061218340022,
+      "target_n_unique_log": 0.021834598130672313,
+      "mean_unique_ratio": 0.020854272597490377,
+      "target_imbalance": 0.01835433754269205,
+      "duplicate_row_rate": 0.016753890458607555,
+      "max_cat_entropy": 0.014313004206172583,
+      "frac_abs_corr_gt_0_9": 0.013790144145145908,
+      "target_is_integer_like": 0.00902742348000395,
+      "landmarker_logistic_accuracy": 0.0029963055045156123,
+      "landmarker_tree_accuracy": 0.0027714254534399337,
+      "n_cols_with_missing_ratio": 0.0013340085969043543,
+      "missing_rate": 0.0009223877384238549,
+      "max_col_missing_rate": 0.0005071174942859777,
+      "bool_ratio": 0.0,
+      "datetime_ratio": 0.0,
+      "constant_col_ratio": 0.0,
+      "target_missing_rate": 0.0,
+      "target_is_numeric": 0.0
+    }
+  },
+  "n_examples": 72
+}
