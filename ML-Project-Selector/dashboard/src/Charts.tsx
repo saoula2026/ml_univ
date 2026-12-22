@@ -52,8 +52,8 @@ export function ConfusionMatrixChart({
                   <td
                     key={`${i}-${j}`}
                     style={{
-                      backgroundColor: `rgba(76, 114, 176, ${alpha})`,
-                      color: alpha > 0.55 ? "#fff" : "inherit",
+                      backgroundColor: `color-mix(in srgb, var(--chart-blue) ${Math.round(alpha * 100)}%, var(--surface))`,
+                      color: "var(--ink)",
                     }}
                   >
                     {value}
@@ -181,16 +181,14 @@ export function ScatterChart({
 }
 
 function heatColor(v: number | null, diverging: boolean): string {
-  if (v === null || !Number.isFinite(v)) return "var(--surface-2, #f2f4f7)";
+  if (v === null || !Number.isFinite(v)) return "var(--surface)";
   if (diverging) {
     const clamped = Math.max(-1, Math.min(1, v));
     const a = Math.max(0.05, Math.abs(clamped));
-    return clamped >= 0
-      ? `rgba(196, 78, 82, ${a})`
-      : `rgba(76, 114, 176, ${a})`;
+    return `color-mix(in srgb, ${clamped >= 0 ? "var(--chart-orange)" : "var(--chart-blue)"} ${Math.round(a * 100)}%, var(--surface))`;
   }
   const clamped = Math.max(0, Math.min(1, v));
-  return `rgba(76, 114, 176, ${Math.max(0.05, clamped)})`;
+  return `color-mix(in srgb, var(--chart-blue) ${Math.round(Math.max(0.05, clamped) * 100)}%, var(--surface))`;
 }
 
 export function Heatmap({
@@ -226,7 +224,7 @@ export function Heatmap({
                   title={`${labels[i]} × ${labels[j]}: ${v === null ? "—" : v.toFixed(3)}`}
                   style={{
                     backgroundColor: heatColor(v, diverging),
-                    color: v !== null && Math.abs(v) > 0.55 ? "#fff" : "inherit",
+                    color: "var(--ink)",
                   }}
                 >
                   {v === null ? "" : v.toFixed(2)}
@@ -302,7 +300,7 @@ export function ResidualChart({
         <rect x={PAD} y={18} width={W - PAD - 18} height={H - PAD - 18} className="plot-bg" />
         <line x1={PAD} y1={sy(0)} x2={W - 18} y2={sy(0)} className="diagonal" />
         {points.map((p, i) => (
-          <circle key={i} cx={sx(p.predicted)} cy={sy(p.residual)} r={3} fill="#4C72B0" fillOpacity={0.7} />
+          <circle key={i} cx={sx(p.predicted)} cy={sy(p.residual)} r={3} fill="var(--chart-blue)" fillOpacity={0.7} />
         ))}
         {[xMin, (xMin + xMax) / 2, xMax].map((v) => (
           <text key={`x${v}`} x={sx(v)} y={H - PAD + 18} textAnchor="middle" className="tick">{fmt(v, 2)}</text>
@@ -382,7 +380,8 @@ export function ClusterSweepChart({
                 y={H - PAD - h}
                 width={bw * 0.64}
                 height={h}
-                fill="rgba(76,114,176,0.55)"
+                fill="var(--chart-blue)"
+                fillOpacity={0.55}
               />
               <text x={PAD + bw * i + bw / 2} y={H - PAD + 16} textAnchor="middle" className="tick">
                 {s.k}
@@ -390,7 +389,7 @@ export function ClusterSweepChart({
             </g>
           );
         })}
-        <polyline points={points} fill="none" stroke="#DD8452" strokeWidth={2} />
+        <polyline points={points} fill="none" stroke="var(--chart-orange)" strokeWidth={2} />
         {[0, maxSil].map((v) => (
           <text key={v} x={PAD - 8} y={H - PAD - (v / maxSil) * (H - PAD - 30) + 4} textAnchor="end" className="tick">
             {v.toFixed(2)}

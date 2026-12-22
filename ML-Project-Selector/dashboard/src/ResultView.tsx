@@ -171,7 +171,14 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
 
   return (
     <div className="results-stack">
-      <section className="card result-head">
+      <nav className="result-nav" aria-label={t(lang, "resultSections")}>
+        <a href="#result-overview">{t(lang, "resultOverview")}</a>
+        <a href="#result-winner">{t(lang, "resultComparison")}</a>
+        <a href="#result-ranking">{t(lang, "rankingTitle")}</a>
+        <a href="#result-diagnostics">{t(lang, "resultDiagnostics")}</a>
+        <a href="#result-protocol">{t(lang, "protocolTitle")}</a>
+      </nav>
+      <section className="card result-head" id="result-overview">
         <div className="badges">
           <span className="badge strong">
             {result.mode === "supervised" ? t(lang, "modeSupervisedBadge") : t(lang, "modeUnsupervisedBadge")}
@@ -201,7 +208,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
         </section>
       )}
 
-      <section className="card">
+      <section className="card" id="result-winner">
         <div className="winner-grid">
           <div>
             <h3>{t(lang, "winner")}</h3>
@@ -273,7 +280,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
         </section>
       )}
 
-      <section className="card">
+      <section className="card" id="result-diagnostics">
         <h2>{t(lang, "metricsTitle")}</h2>
         <div className="metric-cards">
           {metricKeys.map((key) => (
@@ -309,7 +316,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
         )}
       </section>
 
-      <section className="card">
+      <section className="card" id="result-ranking">
         <h2>{t(lang, "rankingTitle")}</h2>
         <div className="table-scroll">
           <table className="data-table ranking-table">
@@ -534,7 +541,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
         </section>
       )}
 
-      <section className="card">
+      <section className="card" id="result-protocol">
         <h2>{t(lang, "protocolTitle")}</h2>
         <dl className="kv protocol-kv">
           {Object.entries(result.protocol ?? {})

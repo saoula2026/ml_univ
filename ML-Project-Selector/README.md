@@ -156,11 +156,16 @@ npm install
 npm run build         # production build in dashboard/dist
 npm run dev           # http://localhost:5174, proxies /api to :8000
 
+# If another ML Selector API is already using port 8000, use an isolated port:
+MLSELECTOR_CORS_ORIGINS='http://127.0.0.1:5187,http://localhost:5187' \
+  PYTHONPATH=src uvicorn mlselector.api:app --host 127.0.0.1 --port 8002
+MLSELECTOR_API_TARGET=http://127.0.0.1:8002 npm run dev -- --host 127.0.0.1 --port 5187
+
 # In another terminal, animated bilingual presentation:
 cd presentation
 npm install
 npm run build         # production build in presentation/dist
-npm run dev           # http://localhost:5173
+npm run dev           # http://localhost:5173 (presentation)
 ```
 
 The dashboard is **separate** from the presentation: the dashboard is the

@@ -1,6 +1,7 @@
 import type { EdaResult, Language } from "./api";
 import { Heatmap } from "./Charts";
 import { t } from "./i18n";
+import { AssociationTerrain } from "./components/AssociationTerrain";
 
 export function EdaView({ eda, lang }: { eda: EdaResult; lang: Language }) {
   return (
@@ -45,6 +46,7 @@ export function EdaView({ eda, lang }: { eda: EdaResult; lang: Language }) {
           <p className="muted small">{t(lang, "edaMINote")}</p>
         </div>
       </div>
+      {eda.mutual_information && <AssociationTerrain lang={lang} matrix={eda.mutual_information} />}
       <p className="note">{t(lang, "edaScopeNote")}</p>
 
       <div className="insight-grid">
