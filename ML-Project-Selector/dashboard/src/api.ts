@@ -192,6 +192,7 @@ export interface AnalysisResult {
   target: string | null;
   file?: FileInfo;
   explanation: string;
+  explanation_by_language?: Partial<Record<Language, string>>;
   profile: {
     n_rows: number;
     n_cols: number;
@@ -220,6 +221,7 @@ export interface AnalysisResult {
     gap: number | null;
     evaluation: string;
     why: string;
+    why_by_language?: Partial<Record<Language, string>>;
   };
   feature_importance?: FeatureImportance[];
   cluster_profiles?: Record<string, Record<string, number>>;

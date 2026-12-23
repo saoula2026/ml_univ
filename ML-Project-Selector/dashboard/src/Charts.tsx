@@ -26,9 +26,11 @@ function fmt(v: number, digits = 3): string {
 export function ConfusionMatrixChart({
   classes,
   matrix,
+  language = "en",
 }: {
   classes: string[];
   matrix: number[][];
+  language?: Language;
 }) {
   const maxVal = Math.max(1, ...matrix.flat());
   return (
@@ -36,7 +38,7 @@ export function ConfusionMatrixChart({
       <table className="cm-table">
         <thead>
           <tr>
-            <th className="cm-corner">actual ↓ / pred →</th>
+            <th className="cm-corner">{t(language, "actual")} ↓ / {t(language, "predicted")} →</th>
             {classes.map((c) => (
               <th key={c} scope="col">{c}</th>
             ))}
@@ -81,11 +83,12 @@ export function ScatterChart({
   const H = 400;
   const PAD = 54;
   const isRegression = kind === "predicted_vs_actual";
+  const oneDimensional = !isRegression && points.every((p) => p.y === undefined);
 
   const raw = points.map((p) =>
     isRegression
       ? { x: Number(p.actual), y: Number(p.predicted), cluster: undefined as number | undefined }
-      : { x: Number(p.x), y: Number(p.y), cluster: Number(p.cluster) },
+      : { x: Number(p.x), y: oneDimensional ? 0 : Number(p.y), cluster: Number(p.cluster) },
   );
   if (raw.length === 0) return <div className="empty">—</div>;
 
@@ -147,17 +150,17 @@ export function ScatterChart({
           );
         })}
         <text x={(PAD + W - 18) / 2} y={H - 12} textAnchor="middle" className="axis-label">
-          {isRegression ? t(language, "actual") : "PC1"}
+          {isRegression ? t(language, "actual") : `${t(language, "pcaComponent")} 1`}
         </text>
-        <text
+        {!oneDimensional && <text
           x={14}
           y={(H - PAD + 18) / 2}
           textAnchor="middle"
           transform={`rotate(-90 14 ${(H - PAD + 18) / 2})`}
           className="axis-label"
         >
-          {isRegression ? t(language, "predicted") : "PC2"}
-        </text>
+          {isRegression ? t(language, "predicted") : `${t(language, "pcaComponent")} 2`}
+        </text>}
       </svg>
       {!isRegression && clusters.length > 0 && (
         <div className="cluster-legend">
@@ -171,7 +174,7 @@ export function ScatterChart({
                       : CLUSTER_COLORS[((c % CLUSTER_COLORS.length) + CLUSTER_COLORS.length) % CLUSTER_COLORS.length],
                 }}
               />
-              {c === -1 ? "noise" : `${t(language, "cluster")} ${c}`}
+              {c === -1 ? t(language, "noise") : `${t(language, "cluster")} ${c}`}
             </span>
           ))}
         </div>
@@ -265,14 +268,14 @@ export function RocChart({
             <text x={PAD - 8} y={sy(v) + 4} textAnchor="end" className="tick">{v}</text>
           </g>
         ))}
-        <text x={(PAD + W - 20) / 2} y={H - 10} textAnchor="middle" className="axis-label">FPR</text>
+        <text x={(PAD + W - 20) / 2} y={H - 10} textAnchor="middle" className="axis-label">{t(language, "fpr")}</text>
         <text
           x={14}
           y={(20 + H - PAD) / 2}
           textAnchor="middle"
           transform={`rotate(-90 14 ${(20 + H - PAD) / 2})`}
           className="axis-label"
-        >TPR</text>
+        >{t(language, "tpr")}</text>
       </svg>
       <p className="muted small">ROC-AUC = {roc.auc.toFixed(4)}</p>
     </div>
@@ -315,7 +318,7 @@ export function ResidualChart({
           textAnchor="middle"
           transform={`rotate(-90 14 ${(18 + H - PAD) / 2})`}
           className="axis-label"
-        >Residual</text>
+        >{t(language, "residual")}</text>
       </svg>
     </div>
   );
@@ -395,8 +398,8 @@ export function ClusterSweepChart({
             {v.toFixed(2)}
           </text>
         ))}
-        <text x={(PAD + W - 20) / 2} y={H - 8} textAnchor="middle" className="axis-label">k</text>
-        <text x={10} y={18} className="axis-label">silhouette (bars) · inertia (line)</text>
+        <text x={(PAD + W - 20) / 2} y={H - 8} textAnchor="middle" className="axis-label">{t(language, "kAxis")}</text>
+        <text x={10} y={18} className="axis-label">{t(language, "silhouetteBars")} · {t(language, "inertia")}</text>
       </svg>
     </div>
   );

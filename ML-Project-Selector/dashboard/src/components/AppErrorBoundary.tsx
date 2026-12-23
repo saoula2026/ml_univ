@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { currentLanguage, t } from "../i18n";
 
 interface Props { children: ReactNode; }
 interface State { error: Error | null; }
@@ -9,10 +10,11 @@ export class AppErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) { console.error("Dashboard UI error", error, info.componentStack); }
   render() {
     if (!this.state.error) return this.props.children;
-    return <main className="fatal-error" role="alert">
-      <h1>Dashboard could not render this response</h1>
-      <p>{this.state.error.message}</p>
-      <button type="button" className="primary" onClick={() => window.location.reload()}>Reload dashboard</button>
+    const lang = currentLanguage();
+    return <main className="fatal-error" role="alert" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <h1>{t(lang, "errorBoundaryTitle")}</h1>
+      <p>{t(lang, "errorBoundaryFallback")}</p>
+      <button type="button" className="primary" onClick={() => this.setState({ error: null })}>{t(lang, "errorBoundaryRetry")}</button>
     </main>;
   }
 }

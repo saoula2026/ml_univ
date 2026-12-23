@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { Language, PreviewResult } from "../api";
-import { t, type MessageKey } from "../i18n";
+import { localizeIssue, t, type MessageKey } from "../i18n";
 import { PreviewTable } from "./PreviewTable";
 
 export function UploadPanel({ lang, file, onFile, previewing, progress, inputKey, preview }: {
@@ -33,11 +33,11 @@ export function UploadPanel({ lang, file, onFile, previewing, progress, inputKey
         <div className="parse-grid"><span>{t(lang, "previewEncoding")}: <b>{parse.encoding}</b></span><span>{t(lang, "previewDelimiter")}: <b>{parse.delimiter}</b></span></div>
         {Object.keys(parse.missing_tokens).length > 0 && <p className="small">{t(lang, "previewMissingTokens")}: {Object.entries(parse.missing_tokens).map(([col, tokens]) => `${col} (${Object.entries(tokens).map(([token, n]) => `${token}: ${n}`).join(", ")})`).join(" · ")}</p>}
         {parse.mixed_type_columns.length > 0 && <ul className="issue-list small">{parse.mixed_type_columns.map(m => <li key={m.column}>{m.column}: {(m.numeric_parse_rate * 100).toFixed(0)}% {t(lang, "numericLooking")}</li>)}</ul>}
-        {parse.warnings.length > 0 ? <ul className="issue-list small">{parse.warnings.map((w, i) => <li key={`${w.code}-${i}`}>{w.message}</li>)}</ul> : <p className="muted small">{t(lang, "previewNoWarnings")}</p>}
+         {parse.warnings.length > 0 ? <ul className="issue-list small">{parse.warnings.map((w, i) => <li key={`${w.code}-${i}`}>{localizeIssue(lang, w.code, w.message)}</li>)}</ul> : <p className="muted small">{t(lang, "previewNoWarnings")}</p>}
       </details>}
       <PreviewTable lang={lang} columns={preview.preview.shown_columns ?? preview.columns.map(c => c.name)} head={preview.preview.head ?? preview.head} tail={preview.preview.tail} omittedRows={preview.preview.omitted_rows} omittedColumns={preview.preview.omitted_columns} />
       <details className="profile-details"><summary>{t(lang, "columnProfile")}</summary>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label={t(lang, "columnProfile")}><table className="data-table"><thead><tr>{(["colName", "colType", "colMissing", "colUnique"] as MessageKey[]).map(key => <th key={key}>{t(lang, key)}</th>)}</tr></thead><tbody>{preview.columns.map(c => <tr key={c.name}><td>{c.name}</td><td>{c.dtype}</td><td>{c.missing} ({c.missing_rate.toFixed(1)}%)</td><td>{c.unique}</td></tr>)}</tbody></table></div>
+         <div className="table-scroll" tabIndex={0} role="region" aria-label={t(lang, "columnProfile")}><table className="data-table"><thead><tr>{(["colName", "colType", "colMissing", "colUnique"] as MessageKey[]).map(key => <th key={key}>{t(lang, key)}</th>)}</tr></thead><tbody>{preview.columns.map(c => <tr key={c.name}><td>{c.name}</td><td>{c.dtype}</td><td>{c.missing} ({(c.missing_rate * 100).toFixed(1)}%)</td><td>{c.unique}</td></tr>)}</tbody></table></div>
       </details>
     </>}
   </section>;

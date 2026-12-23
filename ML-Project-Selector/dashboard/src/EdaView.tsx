@@ -1,6 +1,6 @@
 import type { EdaResult, Language } from "./api";
 import { Heatmap } from "./Charts";
-import { t } from "./i18n";
+import { localizeIssue, t } from "./i18n";
 import { AssociationTerrain } from "./components/AssociationTerrain";
 
 export function EdaView({ eda, lang }: { eda: EdaResult; lang: Language }) {
@@ -13,7 +13,7 @@ export function EdaView({ eda, lang }: { eda: EdaResult; lang: Language }) {
         </span>
       </div>
       {eda.warnings.map((w) => (
-        <p className="note" key={w.code}>{w.message}</p>
+        <p className="note" key={w.code}>{w.code === "eda_column_cap" ? t(lang, "edaColumnCap") : w.code === "eda_row_sample" ? t(lang, "edaRowSample") : localizeIssue(lang, w.code, w.message)}</p>
       ))}
 
       <div className="eda-heatmaps">

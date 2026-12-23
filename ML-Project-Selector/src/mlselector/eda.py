@@ -58,7 +58,9 @@ def _discretize_for_mi(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
                 b = v.rank(method="dense").astype("Int64") - 1
             out[c] = pd.Series(b, index=df.index).astype("float")
         else:
-            out[c] = pd.Series(pd.factorize(s, use_na_sentinel=True)[0], index=df.index).astype("float")
+            codes = pd.factorize(s, use_na_sentinel=True)[0].astype(float)
+            codes[codes < 0] = np.nan
+            out[c] = pd.Series(codes, index=df.index)
     return pd.DataFrame(out, index=df.index)
 
 
@@ -115,12 +117,16 @@ def compute_eda(df: pd.DataFrame, target: str | None = None,
         k = len(cols)
         values = np.full((k, k), np.nan, dtype=float)
         for i in range(k):
-            values[i, i] = 1.0
+            observed = binned.iloc[:, i].dropna()
+            if len(observed) >= 10 and observed.nunique() > 1:
+                values[i, i] = 1.0
             for j in range(i + 1, k):
                 a = binned.iloc[:, i].to_numpy()
                 b = binned.iloc[:, j].to_numpy()
                 mask = np.isfinite(a) & np.isfinite(b)
-                if mask.sum() >= 10:
+                # Missingness is not an observed category. Constant observed
+                # columns also carry no pairwise association information.
+                if mask.sum() >= 10 and np.unique(a[mask]).size > 1 and np.unique(b[mask]).size > 1:
                     try:
                         v = normalized_mutual_info_score(a[mask], b[mask], average_method="arithmetic")
                     except Exception:
@@ -138,14 +144,21 @@ def compute_eda(df: pd.DataFrame, target: str | None = None,
     constants = [str(c) for c in df.columns if df[c].nunique(dropna=True) <= 1]
     duplicate_rows = int(df.duplicated().sum())
     duplicate_columns: list[list[str]] = []
-    seen: dict[tuple, str] = {}
     probe = sample.head(min(200, len(sample)))
+    candidates: dict[tuple, list[str]] = {}
     for c in df.columns:
         key = tuple(probe[c].astype(str).fillna("∅").tolist())
-        if key in seen:
-            duplicate_columns.append([seen[key], str(c)])
-        else:
-            seen[key] = str(c)
+        candidates.setdefault(key, []).append(c)
+    for possible in candidates.values():
+        if len(possible) < 2:
+            continue
+        verified: list[str] = []
+        for col in possible:
+            match = next((other for other in verified if df[other].equals(df[col])), None)
+            if match is not None:
+                duplicate_columns.append([str(match), str(col)])
+            else:
+                verified.append(col)
     identifiers = detect_identifier_candidates(sample)
     categorical_info = []
     for c in categorical:
@@ -192,7 +205,9 @@ def compute_eda(df: pd.DataFrame, target: str | None = None,
         "interpretation": {
             "pearson": "Pearson measures linear association between numeric feature pairs only.",
             "mutual_information": ("Mutual information measures shared information after deterministic "
-                                   "discretization. A low Pearson value with a relatively high MI value "
+                                    "discretization, using only pairwise observed rows. Constant pairs "
+                                    "and pairs with fewer than ten observations are unavailable (null). "
+                                    "A low Pearson value with a relatively high MI value "
                                    "suggests a possible nonlinear dependency, but MI does not prove "
                                    "nonlinearity or causation."),
             "scope": ("These matrices describe feature associations, not the whole dataset and not "

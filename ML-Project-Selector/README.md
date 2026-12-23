@@ -77,12 +77,15 @@ because it is diabetes-specific (it selects a hard-coded column index).
     associations only** on a bounded sample (first 20 feature columns). They
     do not describe the whole dataset, do not include the target's
     relationship, and do not prove linearity, nonlinearity or causation.
-12. Supervised quick evaluation separates selection from evaluation: candidates
-    are ranked by cross-validation on a training portion and the winner is
-    scored once on a locked 20% holdout when at least 80 rows remain. Smaller
-    tables fall back to cross-validation only, which is clearly marked as
-    selection-biased. ROC curves are shown only for binary classification
-    where probabilities exist; regression and clustering never report ROC.
+12. Supervised upload evaluation first fixes a usable-row partition. For
+    tables large enough for a viable holdout, supervised target-dependent
+    shortlist features and candidate ranking use the training portion only;
+    the winner is scored once on the untouched 20% holdout. Smaller tables
+    fall back to cross-validation only and are explicitly marked
+    selection-biased. Discretized CV-only truth labels use each fold's fitted
+    training-bin edges. ROC curves require evaluation-aligned probabilities;
+    regression and clustering never report ROC. This quick-upload protocol is
+    separate from the governed benchmark archive.
 
 ## Meta-learning and upload flow
 

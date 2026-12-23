@@ -13,6 +13,8 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
+from .evaluation import supervised_partition
 from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
 from sklearn.decomposition import PCA
 from sklearn.inspection import permutation_importance
@@ -236,10 +238,22 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
                      candidates: list[str], seed: int = SEED,
                      max_rows: int = 4000, max_features: int = 60,
                      folds: int = 3, discretize: bool = False,
-                     n_bins: int = 4) -> dict:
+                     n_bins: int = 4, recommendation_factory=None) -> dict:
     prep_task = "regression" if (task == "classification" and discretize) else task
-    prepared, info, operations = prepare_user_table(
-        df, target, prep_task, max_rows=max_rows, max_features=max_features, seed=seed)
+    training_raw, holdout_raw, n_splits, row_operations = supervised_partition(
+        df, target, task, discretize=discretize, n_bins=n_bins,
+        max_rows=max_rows, folds=folds, seed=seed)
+    training, info, operations = prepare_user_table(
+        training_raw, target, prep_task, max_rows=max_rows,
+        max_features=max_features, seed=seed)
+    operations = row_operations + operations
+    # Feature screening uses training only. The untouched holdout is aligned
+    # to that schema; imputation/scaling/encoding are still fitted within CV.
+    holdout = holdout_raw.loc[:, training.columns]
+    prepared = pd.concat([training, holdout], ignore_index=True)
+    recommendation = recommendation_factory(training) if recommendation_factory else None
+    if recommendation is not None:
+        candidates = recommendation["shortlist"]
     X = prepared.drop(columns=[target])
     y_raw = prepared[target]
     warnings_out: list[dict] = []
@@ -252,7 +266,6 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             X, y = X[mask], y[mask].to_numpy(dtype=float)
             if len(y) < 20 or np.unique(y).size < n_bins:
                 raise ValueError("Not enough continuous target values for discretized classification")
-            n_splits = min(folds, len(y) // 20)
             if n_splits < 2:
                 raise ValueError("Not enough rows for discretized classification CV")
             cv = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -265,7 +278,6 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
         else:
             codes, uniques = pd.factorize(y_raw)
             counts = np.bincount(codes)
-            n_splits = min(folds, int(counts.min()))
             if n_splits < 2:
                 raise ValueError("Each class needs at least 2 rows for quick CV")
             cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -286,7 +298,6 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
         X, y = X[mask], y[mask].to_numpy(dtype=float)
         if len(y) < 20 or np.unique(y).size < 2:
             raise ValueError("Not enough numeric target values for regression")
-        n_splits = min(folds, len(y) // 20)
         if n_splits < 2:
             raise ValueError("Not enough rows for regression quick CV")
         cv = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -300,18 +311,9 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             })
 
     # Locked holdout when there are enough rows; otherwise CV-only is clearly marked.
-    use_holdout = len(y) >= 80
-    if use_holdout:
-        strat = y if (task == "classification" and not discretize) else None
-        try:
-            X_train, X_eval, y_train, y_eval = train_test_split(
-                X, y, test_size=0.2, random_state=seed, stratify=strat)
-        except ValueError:
-            X_train, X_eval, y_train, y_eval = train_test_split(
-                X, y, test_size=0.2, random_state=seed)
-    else:
-        X_train, y_train = X, y
-        X_eval, y_eval = X, y
+    use_holdout = len(holdout) > 0
+    X_train, y_train = X.iloc[:len(training)], y[:len(training)]
+    X_eval, y_eval = (X.iloc[len(training):], y[len(training):]) if use_holdout else (X, y)
 
     pool = classification_pool() if task == "classification" else regression_pool()
     candidates = [c for c in dict.fromkeys(candidates) if c in pool]
@@ -362,6 +364,8 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
     if runner_up is not None:
         gap = float(abs(winner["primary"] - runner_up["primary"]))
 
+    oof_proba = None
+    oof_truth = None
     if use_holdout:
         pipe.fit(X_train, y_train)
         pred = pipe.predict(X_eval)
@@ -369,7 +373,20 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
         eval_note = ("Candidates were ranked by cross-validation on the training portion; "
                      "the winner was refit on that portion and scored once on a held-out 20%.")
     else:
-        pred = cross_val_predict(pipe, X, y, cv=cv, n_jobs=1)
+        if task == "classification" and discretize:
+            pred = np.empty(len(y), dtype=int)
+            oof_truth = np.empty(len(y), dtype=int)
+            for train_idx, test_idx in cv.split(X, y):
+                fold_pipe = clone(pipe).fit(X.iloc[train_idx], y[train_idx])
+                pred[test_idx] = fold_pipe.predict(X.iloc[test_idx])
+                oof_truth[test_idx] = fold_pipe.transform(y[test_idx])
+        else:
+            pred = cross_val_predict(pipe, X, y, cv=cv, n_jobs=1)
+            if task == "classification" and hasattr(pipe, "predict_proba"):
+                try:
+                    oof_proba = cross_val_predict(pipe, X, y, cv=cv, method="predict_proba", n_jobs=1)
+                except (ValueError, AttributeError):
+                    pass
         eval_method = "cross_validation_only"
         eval_note = ("The table is small, so the winner was scored by cross-validation on the same "
                      "rows used for ranking. Treat the score as exploratory and selection-biased.")
@@ -387,10 +404,7 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             if use_holdout:
                 y_true_metric = pipe.transform(y_eval)
             else:
-                edges = np.unique(np.quantile(np.asarray(y, dtype=float),
-                                              np.linspace(0.0, 1.0, n_bins + 1)))
-                y_true_metric = np.digitize(np.asarray(y_eval, dtype=float),
-                                            edges[1:-1], right=False)
+                y_true_metric = oof_truth
             classes = [str(i) for i in range(n_bins)]
             if hasattr(pipe, "bin_labels") and getattr(pipe, "bin_labels")() and use_holdout:
                 discretized_labels = pipe.bin_labels()
@@ -420,7 +434,9 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             "matrix": cm.tolist(),
         }
         try:
-            proba = pipe.predict_proba(X_eval)
+            proba = pipe.predict_proba(X_eval) if use_holdout else oof_proba
+            if proba is None:
+                raise ValueError("Aligned out-of-fold probabilities unavailable")
             if len(labels) == 2 and proba.shape[1] >= 2:
                 y_proba = proba[:, 1]
                 roc = _roc_payload(y_true_metric, y_proba, metrics["classes"])
@@ -442,7 +458,7 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
         except Exception:
             warnings_out.append({
                 "code": "no_probabilities",
-                "message": "The selected model does not expose probability estimates, so ROC/AUC is unavailable.",
+                "message": "Valid evaluation-aligned probabilities are unavailable for this model/protocol, so ROC/AUC is unavailable.",
             })
         if discretized_labels:
             metrics["discretization_bins"] = discretized_labels
@@ -476,11 +492,11 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             },
         }
 
-    importance = _feature_importance(pipe, X_eval, y_true_metric, task, seed)
+    importance = _feature_importance(pipe, X_eval, y_true_metric, task, seed) if use_holdout else []
     if not importance:
         warnings_out.append({
             "code": "importance_unavailable",
-            "message": "Permutation feature importance could not be computed for this model/table.",
+            "message": "Permutation importance requires a fitted winner and a separate evaluation set; it is unavailable for this model/protocol.",
         })
 
     ci = _bootstrap_supervised_ci(
@@ -505,6 +521,17 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
             + eval_note
         ),
     }
+    rationale["why_by_language"] = {
+        "en": rationale["why"],
+        "ar": (
+            f"كانت خوارزمية {_label(winner_key)} الأفضل بين المرشحين بقيمة "
+            f"{'F1-macro' if task == 'classification' else 'RMSE'} ({winner['primary']:.4f}) "
+            f"وفق طيّات التدريب. "
+            + (f"الفارق عن الوصيف {gap:.4f}. " if gap is not None else "")
+            + ("أعيد تدريبها على جزء التدريب وقُيّمت مرة واحدة على 20% محجوزة." if use_holdout
+               else "قُيّمت بالتحقق المتقاطع على الصفوف نفسها المستخدمة للترتيب، لذا النتيجة متحيزة للاختيار.")
+        ),
+    }
 
     return {
         "task": task,
@@ -518,16 +545,21 @@ def quick_supervised(df: pd.DataFrame, target: str, task: str,
         "warnings": warnings_out,
         "operations": operations,
         "confidence_intervals": ci,
+        "shortlist_recommendation": recommendation,
         "protocol": {
             "strategy": ("stratified k-fold" if task == "classification" and not discretize
                          else "k-fold"),
             "folds": int(n_splits),
             "rows_used": int(len(prepared)),
             "features_used": int(len(X.columns)),
+            "feature_selection_scope": "training_only" if use_holdout else "all_cv_rows_selection_biased",
             "row_cap": max_rows,
             "feature_cap": max_features,
             "evaluation": eval_method,
             "holdout_rows": int(len(y_eval)) if use_holdout else 0,
+            "train_rows": int(len(X_train)),
+            "shortlist_scope": "training_only" if use_holdout else "all_cv_rows_selection_biased",
+            "discretization_truth": "fold_local" if discretize and not use_holdout else None,
             "selection_bias": not use_holdout,
             "discretized": bool(task == "classification" and discretize),
             "prepared_info": info,
@@ -641,12 +673,13 @@ def quick_clustering(df: pd.DataFrame, seed: int = SEED, max_rows: int = 4000,
         labels = DBSCAN(eps=winner["params"]["eps"],
                         min_samples=winner["params"]["min_samples"]).fit_predict(X)
 
-    pca = PCA(n_components=2, random_state=seed).fit(X)
+    n_components = min(2, X.shape[0], X.shape[1])
+    pca = PCA(n_components=n_components, random_state=seed).fit(X)
     points_2d = pca.transform(X)
     idx = np.arange(len(X))
     if len(idx) > 500:
         idx = np.random.default_rng(seed).choice(idx, 500, replace=False)
-    points = [{"x": float(points_2d[i, 0]), "y": float(points_2d[i, 1]),
+    points = [{"x": float(points_2d[i, 0]), **({"y": float(points_2d[i, 1])} if n_components == 2 else {}),
                "cluster": int(labels[i])} for i in sorted(idx)]
 
     stability = None
@@ -660,10 +693,10 @@ def quick_clustering(df: pd.DataFrame, seed: int = SEED, max_rows: int = 4000,
             except Exception:
                 pass
         if aris:
-            stability = {"metric": "adjusted_rand_index", "mean": float(np.mean(aris)),
+            stability = {"metric": "adjusted_rand_index", "method": "repeated_seeds_same_data", "mean": float(np.mean(aris)),
                          "min": float(np.min(aris)), "runs": len(aris)}
     if stability is None:
-        stability = {"metric": "deterministic", "mean": 1.0, "min": 1.0, "runs": 1}
+        stability = {"metric": "not_estimated", "method": "not_estimated", "mean": None, "min": None, "runs": 0}
 
     # Cluster profiles on the strongest encoded features.
     try:
@@ -708,6 +741,7 @@ def quick_clustering(df: pd.DataFrame, seed: int = SEED, max_rows: int = 4000,
                      "cluster_sizes")},
         "plots": {
             "pca_clusters": {"kind": "pca_clusters", "points": points,
+                              "n_components": n_components,
                              "explained_variance": [float(v) for v in pca.explained_variance_ratio_]},
             "sweep": {"kind": "cluster_sweep", "kmeans": sweep},
         },
@@ -839,11 +873,12 @@ def analyze_supervised(df: pd.DataFrame, target: str, task: str,
         df, "supervised", task, target, discretize=discretize, n_bins=n_bins)
     if not validation["ok"]:
         raise ValueError(" ".join(e["message"] for e in validation["errors"]))
-    recommendation = _recommend_for_supervised(df, target, task, bundle)
-    result = quick_supervised(df, target, task, recommendation["shortlist"],
+    result = quick_supervised(df, target, task, [],
                               seed=seed, max_rows=max_rows,
                               max_features=max_features,
-                              discretize=discretize, n_bins=n_bins)
+                               discretize=discretize, n_bins=n_bins,
+                               recommendation_factory=lambda training: _recommend_for_supervised(training, target, task, bundle))
+    recommendation = result.pop("shortlist_recommendation")
     guess = {
         "task": task, "target": target, "confidence": 1.0,
         "target_confidence": 1.0, "rule": "user_selected",
@@ -854,6 +889,10 @@ def analyze_supervised(df: pd.DataFrame, target: str, task: str,
     result["validation"] = validation
     result["recommendation"] = recommendation
     result["explanation"] = _explain(result, guess, language)
+    result["explanation_by_language"] = {
+        "en": _explain(result, guess, "en"),
+        "ar": _explain(result, guess, "ar"),
+    }
     result["profile"] = _profile(df)
     result["model"] = _model_provenance(bundle, recommendation)
     return result
@@ -882,6 +921,10 @@ def analyze_unsupervised(df: pd.DataFrame, language: str = "en",
     result["validation"] = validate_configuration(df, "unsupervised")
     result["recommendation"] = recommendation
     result["explanation"] = _explain(result, guess, language)
+    result["explanation_by_language"] = {
+        "en": _explain(result, guess, "en"),
+        "ar": _explain(result, guess, "ar"),
+    }
     result["profile"] = _profile(df)
     result["model"] = _model_provenance(None, recommendation)
     return result

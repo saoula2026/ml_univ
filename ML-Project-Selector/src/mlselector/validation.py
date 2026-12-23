@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .preprocessing import detect_identifier_candidates
+from .evaluation import supervised_partition
 
 CONTINUOUS_UNIQUE_THRESHOLD = 20
 MAX_CLASSES_FOR_CLASSIFICATION = 50
@@ -189,6 +190,12 @@ def validate_configuration(
 
     if summary["missing_rate"] > 0 and summary["missing"] < summary["n"]:
         options["rows_with_missing_target"] = summary["missing"]
+
+    if not errors:
+        try:
+            supervised_partition(df, target, task, discretize=discretize, n_bins=n_bins)
+        except ValueError as exc:
+            errors.append(_issue("insufficient_rows_for_evaluation", str(exc)))
 
     return {
         "ok": not errors,

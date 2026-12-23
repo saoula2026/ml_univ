@@ -5,7 +5,7 @@ import {
   ClusterSweepChart, ConfusionMatrixChart, FeatureImportanceChart,
   ResidualChart, RocChart, ScatterChart,
 } from "./Charts";
-import { t, type MessageKey } from "./i18n";
+import { localizeCiMethod, localizeIssue, localizeOperationReason, localizeProtocolNote, localizeProtocolValue, localizeStatus, t, type MessageKey } from "./i18n";
 
 const METRIC_LABELS: Record<string, MessageKey> = {
   f1_macro: "metricF1",
@@ -31,7 +31,11 @@ const PROTOCOL_LABELS: Record<string, MessageKey> = {
   feature_cap: "featureCap",
   note: "protocolNote",
   evaluation: "strategy",
+  train_rows: "trainRows",
   holdout_rows: "rowsUsed",
+  feature_selection_scope: "selectionScope",
+  shortlist_scope: "selectionScope",
+  discretization_truth: "truthBinning",
   selection_bias: "status",
   discretized: "taskLabel",
 };
@@ -124,10 +128,10 @@ function operationLabel(op: Operation, lang: Language): string {
   return t(lang, "opDefault");
 }
 
-function describeColumns(op: Operation): string {
+function describeColumns(op: Operation, lang: Language): string {
   if (!op.columns || op.columns.length === 0) return "";
   return op.columns
-    .map((c) => (typeof c === "string" ? c : `${c.column} (${c.reason})`))
+    .map((c) => (typeof c === "string" ? c : `${c.column} (${localizeOperationReason(lang, c.reason)})`))
     .join(", ");
 }
 
@@ -157,7 +161,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
     | { points: Array<{ predicted: number; residual: number }>; summary?: Record<string, number> }
     | undefined;
   const pcaPlot = plots.pca_clusters as
-    | { points?: Array<Record<string, number>>; explained_variance?: number[] }
+    | { points?: Array<Record<string, number>>; explained_variance?: number[]; n_components?: number }
     | undefined;
   const pcaPoints = pcaPlot?.points
     ?? (task === "clustering" ? (plots.points as Array<Record<string, number>> | undefined) : undefined)
@@ -194,7 +198,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
           )}
         </div>
         <h2>{t(lang, "results")}</h2>
-        <p className="explanation">{result.explanation}</p>
+        <p className="explanation">{result.explanation_by_language?.[lang] ?? result.explanation}</p>
       </section>
 
       {warnings.length > 0 && (
@@ -202,7 +206,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
           <h2>{t(lang, "warningsTitle")}</h2>
           <ul className="warning-list">
             {warnings.map((w) => (
-              <li key={w.code}>{w.message}</li>
+              <li key={w.code}>{localizeIssue(lang, w.code, w.message)}</li>
             ))}
           </ul>
         </section>
@@ -253,7 +257,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
       {rationale && (
         <section className="card">
           <h2>{t(lang, "selectionRationale")}</h2>
-          <p>{rationale.why}</p>
+           <p>{rationale.why_by_language?.[lang] ?? rationale.why}</p>
           <div className="metric-cards small-cards">
             <div className="metric-card">
               <span>{t(lang, "rationaleRunnerUp")}</span>
@@ -300,7 +304,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
           <>
             <h3>{t(lang, "confidenceInterval")}</h3>
             <p className="muted small">
-              {result.confidence_intervals?.method ?? t(lang, "ciNote")}
+              {localizeCiMethod(lang, result.confidence_intervals?.method ?? t(lang, "ciNote"))}
             </p>
             <div className="metric-cards small-cards">
               {Object.entries(ci).map(([key, iv]) => (
@@ -337,7 +341,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
                   <td>{i + 1}</td>
                   <td>{cand.label ?? cand.model}</td>
                   <td>
-                    <span className={`status-dot ${cand.status}`}>{cand.status}</span>
+                    <span className={`status-dot ${cand.status ?? ""}`}>{localizeStatus(lang, cand.status ?? "")}</span>
                   </td>
                   <td>{primaryCell(cand, task)}</td>
                   {rankKeys.map((key) => (
@@ -370,8 +374,8 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
                     <td>{operationLabel(op, lang)}</td>
                     <td>{op.count ?? "—"}</td>
                     <td>
-                      {op.reason ?? ""}
-                      {op.columns ? ` — ${describeColumns(op)}` : ""}
+                      {op.reason ? localizeOperationReason(lang, op.reason) : ""}
+                       {op.columns ? ` — ${describeColumns(op, lang)}` : ""}
                     </td>
                   </tr>
                 ))}
@@ -410,7 +414,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
       {task === "classification" && cmMatrix.length > 0 && (
         <section className="card">
           <h2>{t(lang, "chartConfusion")}</h2>
-          <ConfusionMatrixChart classes={cmClasses} matrix={cmMatrix} />
+          <ConfusionMatrixChart classes={cmClasses} matrix={cmMatrix} language={lang} />
           {perClass && (
             <>
               <h3>{t(lang, "chartPerClass")}</h3>
@@ -501,7 +505,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
         <section className="card">
           <h2>{t(lang, "clusteringStability")}</h2>
           <p>
-            {result.stability.metric}: mean {fmt(result.stability.mean, 3)} (min {fmt(result.stability.min, 3)}, {result.stability.runs} runs)
+             {t(lang, "stabilitySummary").replace("{metric}", result.stability.metric).replace("{mean}", fmt(result.stability.mean, 3)).replace("{min}", fmt(result.stability.min, 3)).replace("{runs}", String(result.stability.runs))}
           </p>
         </section>
       )}
@@ -522,7 +526,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
               <tbody>
                 {Object.entries(result.cluster_profiles).map(([cl, values]) => (
                   <tr key={cl}>
-                    <td>{cl === "-1" ? "noise" : cl}</td>
+                     <td>{cl === "-1" ? t(lang, "noise") : cl}</td>
                     {Object.keys(Object.values(result.cluster_profiles!)[0]).map((f) => (
                       <td key={f}>{fmt(values[f], 3)}</td>
                     ))}
@@ -549,7 +553,7 @@ export function ResultView({ result, lang }: { result: AnalysisResult; lang: Lan
             .map(([key, value]) => (
               <div className="kv-row" key={key}>
                 <dt>{PROTOCOL_LABELS[key] ? t(lang, PROTOCOL_LABELS[key]) : key}</dt>
-                <dd>{String(value)}</dd>
+                <dd>{key === "note" ? localizeProtocolNote(lang, String(value)) : localizeProtocolValue(lang, value)}</dd>
               </div>
             ))}
         </dl>

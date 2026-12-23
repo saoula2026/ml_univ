@@ -19,6 +19,85 @@ from mlselector.validation import validate_configuration
 DEMO = Path(__file__).parent / "fixtures" / "demo"
 
 
+def test_eda_duplicate_columns_are_exact_not_sampled_equality():
+    left = np.zeros(400)
+    right = left.copy()
+    sampled = pd.DataFrame({"left": left, "right": right}).sample(400, random_state=42).head(200).index
+    outside = next(i for i in range(400) if i not in sampled)
+    right[outside] = 1
+    result = compute_eda(pd.DataFrame({"left": left, "right": right}))
+    assert ["left", "right"] not in result["duplicate_columns"]
+
+
+def test_eda_mutual_information_excludes_shared_missingness_and_constants():
+    frame = pd.DataFrame({
+        "left": [None] * 10 + ["x"] * 10,
+        "right": [None] * 10 + ["y"] * 10,
+    })
+    result = compute_eda(frame)
+    assert result["mutual_information"]["values"][0][1] is None
+
+
+def test_one_feature_clustering_returns_a_real_one_dimensional_projection():
+    frame = pd.DataFrame({"measurement": np.random.default_rng(42).normal(size=40)})
+    result = analyze_unsupervised(frame)
+    assert result["plots"]["pca_clusters"]["n_components"] == 1
+    assert all("x" in point and "y" not in point for point in result["plots"]["pca_clusters"]["points"])
+
+
+def test_four_row_regression_validation_rejects_unrunnable_configuration():
+    frame = pd.DataFrame({"x": [0.0, 1.0, 2.0, 3.0], "y": [0.2, 0.4, 0.7, 0.9]})
+    result = validate_configuration(frame, "supervised", "regression", "y")
+    assert result["ok"] is False
+    assert any(error["code"] == "insufficient_rows_for_evaluation" for error in result["errors"])
+
+
+def test_supervised_shortlist_never_receives_the_locked_holdout(monkeypatch):
+    frame = _clf(120, seed=42)
+    observed = []
+
+    def shortlist(training, target, task, bundle):
+        observed.append(training.copy())
+        return {"source": "rule", "shortlist": ["logistic_regression"], "probabilities": {}}
+
+    monkeypatch.setattr("mlselector.quick_evaluate._recommend_for_supervised", shortlist)
+    result = analyze_supervised(frame, "label", "classification", bundle=None)
+    assert len(observed) == 1
+    assert len(observed[0]) == result["protocol"]["train_rows"]
+    assert len(observed[0]) + result["protocol"]["holdout_rows"] == len(frame)
+    assert result["protocol"]["evaluation"] == "locked_holdout"
+
+
+def test_cv_only_classification_uses_out_of_fold_probabilities():
+    result = quick_supervised(_clf(60), "label", "classification", ["logistic_regression"])
+    assert result["protocol"]["evaluation"] == "cross_validation_only"
+    assert 0 <= result["metrics"]["roc_auc"] <= 1
+    assert result["plots"]["roc"]["auc"] == result["metrics"]["roc_auc"]
+    assert not any(w["code"] == "no_probabilities" for w in result["warnings"])
+
+
+def test_classification_validation_rejects_one_remaining_class_after_cleaning():
+    frame = pd.DataFrame({"x": np.random.default_rng(0).normal(size=20), "label": ["a"] * 18 + ["b", None]})
+    validation = validate_configuration(frame, "supervised", "classification", "label")
+    assert validation["ok"] is False
+
+
+def test_eda_constant_diagonal_is_unavailable():
+    result = compute_eda(pd.DataFrame({"a": ["x"] * 20, "b": ["y"] * 20}))
+    assert result["mutual_information"]["values"] == [[None, None], [None, None]]
+
+
+def test_eda_preserves_real_duplicates_without_string_null_collisions():
+    frame = pd.DataFrame({"a": [None, "x"] * 10, "b": [None, "x"] * 10, "c": ["None", "x"] * 10})
+    assert compute_eda(frame)["duplicate_columns"] == [["a", "b"]]
+
+
+@pytest.mark.parametrize("n, expected", [(8, None), (20, 1.0)])
+def test_eda_nmi_requires_ten_observed_varying_pairs(n, expected):
+    result = compute_eda(pd.DataFrame({"a": ["x", "y"] * (n // 2), "b": ["u", "v"] * (n // 2)}))
+    assert result["mutual_information"]["values"][0][1] == expected
+
+
 def _clf(n=120, seed=0):
     rng = np.random.default_rng(seed)
     X = rng.normal(size=(n, 3))

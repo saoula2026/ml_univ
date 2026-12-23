@@ -5,7 +5,7 @@ import {
   type PreviewResult, type Recommendation, type SupervisedTask, type ValidationResult,
 } from "./api";
 import { EdaView } from "./EdaView";
-import { t } from "./i18n";
+import { setLanguage, t } from "./i18n";
 import { ResultView } from "./ResultView";
 import { AppHeader } from "./components/AppHeader";
 import { WorkflowRail } from "./components/WorkflowRail";
@@ -38,14 +38,23 @@ export default function App() {
   const [recommendAccepted, setRecommendAccepted] = useState(false);
   const [validation, setValidation] = useState<ValidationResult | null>(null);
   const [validating, setValidating] = useState(false);
+  const [validationError, setValidationError] = useState(false);
+  const [validationRetry, setValidationRetry] = useState(0);
+  const [recommendError, setRecommendError] = useState(false);
+  const [edaError, setEdaError] = useState(false);
+  const [edaRetry, setEdaRetry] = useState(0);
   const [eda, setEda] = useState<EdaResult | null>(null);
   const [edaLoading, setEdaLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileToken = useRef(0);
+  const configToken = useRef(0);
+  const validatedToken = useRef<number | null>(null);
+  const runToken = useRef(0);
 
   useEffect(() => {
+    setLanguage(lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
@@ -74,6 +83,8 @@ export default function App() {
 
   async function handleFile(f: File | null) {
     const token = ++fileToken.current;
+    ++configToken.current; ++runToken.current; validatedToken.current = null;
+    setAnalyzing(false); setValidationError(false); setRecommendError(false); setEdaError(false);
     setError(null); setResult(null); setPreview(null); setRecommendation(null); setRecommendAccepted(false);
     setValidation(null); setEda(null); setMode(null); setTask("classification"); setTarget("");
     setDiscretize(false); setNBins(4); setUploadProgress(null); setFile(f);
@@ -83,14 +94,19 @@ export default function App() {
     try {
       const p = await previewFile(f, fraction => { if (token === fileToken.current) setUploadProgress(fraction); });
       if (token !== fileToken.current) return;
-      setPreview(p); setPreviewing(false); setRecommendLoading(true);
-      recommendFile(f).then(rec => { if (token === fileToken.current) setRecommendation(rec); })
-        .catch(() => { if (token === fileToken.current) setRecommendation(null); })
-        .finally(() => { if (token === fileToken.current) setRecommendLoading(false); });
+      setPreview(p); setPreviewing(false);
+      void loadRecommendation(f, token);
     } catch (e) {
       if (token !== fileToken.current) return;
       setError(e instanceof Error ? e.message : String(e)); setFile(null); setPreviewing(false);
     } finally { if (token === fileToken.current) setUploadProgress(null); }
+  }
+
+  async function loadRecommendation(f: File, token: number) {
+    setRecommendLoading(true); setRecommendError(false);
+    try { const rec = await recommendFile(f); if (token === fileToken.current) setRecommendation(rec); }
+    catch { if (token === fileToken.current) { setRecommendation(null); setRecommendError(true); } }
+    finally { if (token === fileToken.current) setRecommendLoading(false); }
   }
 
   // Bounded EDA excludes the explicitly selected target. Existing API contract is unchanged.
@@ -98,34 +114,37 @@ export default function App() {
     if (!file || !preview) return;
     const token = fileToken.current;
     let cancelled = false;
-    setEdaLoading(true);
+    setEdaLoading(true); setEda(null); setEdaError(false);
     const handle = window.setTimeout(() => {
       computeEda(file, target || null).then(out => { if (!cancelled && token === fileToken.current) setEda(out); })
-        .catch(() => { if (!cancelled && token === fileToken.current) setEda(null); })
+        .catch(() => { if (!cancelled && token === fileToken.current) { setEda(null); setEdaError(true); } })
         .finally(() => { if (!cancelled && token === fileToken.current) setEdaLoading(false); });
     }, 250);
     return () => { cancelled = true; window.clearTimeout(handle); };
-  }, [file, preview, target]);
+  }, [file, preview, target, edaRetry]);
 
   useEffect(() => {
     if (!file || !preview || !mode || (mode === "supervised" && !target)) {
       setValidation(null); setValidating(false); return;
     }
     const token = fileToken.current;
+    const configuration = configToken.current;
     let cancelled = false;
-    setValidating(true); setValidation(null);
+    setValidating(true); setValidation(null); setValidationError(false); validatedToken.current = null;
     const handle = window.setTimeout(() => {
       validateConfig(file, mode, mode === "supervised" ? task : null, mode === "supervised" ? target : null, mode === "supervised" ? discretize : false, nBins)
-        .then(v => { if (!cancelled && token === fileToken.current) setValidation(v); })
-        .catch(() => { if (!cancelled && token === fileToken.current) setValidation(null); })
+        .then(v => { if (!cancelled && token === fileToken.current && configuration === configToken.current) { setValidation(v); validatedToken.current = configuration; } })
+        .catch(() => { if (!cancelled && token === fileToken.current && configuration === configToken.current) { setValidation(null); setValidationError(true); } })
         .finally(() => { if (!cancelled && token === fileToken.current) setValidating(false); });
     }, 200);
     return () => { cancelled = true; window.clearTimeout(handle); };
-  }, [file, preview, mode, task, target, discretize, nBins]);
+  }, [file, preview, mode, task, target, discretize, nBins, validationRetry]);
 
-  function markManual() { setRecommendAccepted(false); setResult(null); }
+  function invalidateConfiguration() { ++configToken.current; ++runToken.current; validatedToken.current = null; setValidation(null); setValidationError(false); setResult(null); }
+  function markManual() { invalidateConfiguration(); setRecommendAccepted(false); }
   function acceptRecommendation() {
-    if (!recommendation) return;
+    if (!recommendation || analyzing) return;
+    invalidateConfiguration();
     setResult(null); setError(null); setRecommendAccepted(true); setDiscretize(false);
     if (recommendation.task === "clustering") { setMode("unsupervised"); setTarget(""); return; }
     setMode("supervised"); setTask(recommendation.task === "regression" ? "regression" : "classification");
@@ -135,21 +154,22 @@ export default function App() {
   const blocked = validation !== null && !validation.ok;
   const discretizeAvailable = Boolean(validation?.options?.discretize?.available);
   const allowedBins = validation?.options?.discretize?.allowed_bins ?? [3, 4, 5];
-  const canRun = Boolean(file && preview && mode && (mode === "unsupervised" || target)) && !analyzing && !previewing && !validating && !blocked;
+  const canRun = Boolean(file && preview && mode && (mode === "unsupervised" || target) && validation?.ok && validatedToken.current === configToken.current) && !analyzing && !previewing && !validating;
 
   async function run() {
+    if (!canRun) return;
     setError(null);
     if (!file) { setError(t(lang, "chooseFileFirst")); return; }
     if (!mode) { setError(t(lang, "chooseModeFirst")); return; }
     if (mode === "supervised" && !target) { setError(t(lang, "chooseTargetFirst")); return; }
     if (blocked) { setError(validation?.errors.map(e => e.message).join(" ") || t(lang, "validateBlocked")); return; }
-    const token = fileToken.current;
+    const token = ++runToken.current;
     setAnalyzing(true); setResult(null);
     try {
       const r = mode === "supervised" ? await analyzeSupervised(file, task, target, lang, discretize, nBins) : await analyzeUnsupervised(file, lang);
-      if (token === fileToken.current) setResult(r);
-    } catch (e) { if (token === fileToken.current) setError(e instanceof Error ? e.message : String(e)); }
-    finally { setAnalyzing(false); }
+      if (token === runToken.current) setResult(r);
+    } catch (e) { if (token === runToken.current) setError(e instanceof Error ? e.message : String(e)); }
+    finally { if (token === runToken.current) setAnalyzing(false); }
   }
 
   return <div className="app-shell">
@@ -159,7 +179,8 @@ export default function App() {
     <main className="layout" id="workspace">
       <div className="config-col">
         <UploadPanel lang={lang} file={file} onFile={handleFile} previewing={previewing} progress={uploadProgress} inputKey={inputKey} preview={preview} />
-        {preview && (recommendLoading || recommendation) && <RecommendationPanel lang={lang} recommendation={recommendation} loading={recommendLoading} accepted={recommendAccepted} onAccept={acceptRecommendation} onManual={() => setRecommendAccepted(false)} />}
+        {preview && (recommendLoading || recommendation) && <RecommendationPanel lang={lang} recommendation={recommendation} loading={recommendLoading} accepted={recommendAccepted} disabled={analyzing} onAccept={acceptRecommendation} onManual={() => setRecommendAccepted(false)} />}
+        {recommendError && <div className="alert" role="alert"><span>{t(lang, "recommendServiceError")}</span><button type="button" onClick={() => { if (file) void loadRecommendation(file, fileToken.current); }}>{t(lang, "retry")}</button></div>}
         <section className="card configuration-panel" id="configure">
           <div className="section-head"><h2>{t(lang, "workflowConfigure")}</h2><span className="badge">02</span></div>
           <p className="muted small">{t(lang, "chooseModeHint")}</p>
@@ -175,6 +196,7 @@ export default function App() {
             {mode === "unsupervised" && <p className="note">{t(lang, "unsupervisedNoTarget")}</p>}
           </fieldset>
           <ValidationPanel lang={lang} validation={validation} checking={validating} />
+          {validationError && <div className="alert" role="alert"><span>{t(lang, "validationServiceError")}</span><button type="button" onClick={() => setValidationRetry(v => v + 1)}>{t(lang, "retry")}</button></div>}
         </section>
         <section className="card run-panel">
           <div className="section-head"><h2>{t(lang, "step3")}</h2><span className="badge">{mode ? t(lang, mode) : "—"}</span></div>
@@ -187,6 +209,7 @@ export default function App() {
         <div className="workspace-heading"><div><p className="eyebrow">{t(lang, "workspaceLabel")}</p><h2>{t(lang, result ? "workflowResults" : "edaTitle")}</h2></div><span className="badge soft">{t(lang, "sessionOnly")}</span></div>
         <div id="explore">
           {edaLoading && <p className="note" role="status">{t(lang, "edaLoading")}</p>}
+          {edaError && <div className="alert" role="alert"><span>{t(lang, "edaServiceError")}</span><button type="button" onClick={() => setEdaRetry(v => v + 1)}>{t(lang, "retry")}</button></div>}
           {eda ? <EdaView key={`${fileToken.current}:${target}`} eda={eda} lang={lang} /> : <section className="card empty-results">
             <div className="observatory-grid" aria-hidden="true"><span /><span /><span /><span /><span /></div>
             <p className="eyebrow">{t(lang, "observatory")}</p><h2>{t(lang, "emptyTitle")}</h2><p className="muted">{t(lang, "noResults")}</p><p className="small muted">{t(lang, "emptyNote")}</p>

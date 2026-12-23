@@ -49,4 +49,22 @@ describe("workflow panels", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Invalid target");
     expect(screen.getByText("Small sample")).toBeInTheDocument();
   });
+
+  it("formats fractional missing rates as percentages in the column profile", () => {
+    const preview = {
+      file: { name: "rates.csv", bytes: 8, rows_in_file: 100, columns_in_file: 3 },
+      columns: [
+        { name: "none", dtype: "float64", numeric: true, missing: 0, missing_rate: 0, unique: 2, unique_ratio: .02 },
+        { name: "some", dtype: "float64", numeric: true, missing: 5, missing_rate: .05, unique: 2, unique_ratio: .02 },
+        { name: "all", dtype: "float64", numeric: true, missing: 100, missing_rate: 1, unique: 0, unique_ratio: 0 },
+      ],
+      head: [],
+      preview: { total_rows: 100, total_columns: 3, shown_columns: ["none", "some", "all"], omitted_columns: [], head: [], tail: [], omitted_rows: 100, head_rows: 0, tail_rows: 0, truncated_columns: false, parse: { encoding: "utf-8", delimiter: ",", duplicate_headers: 0, renamed_columns: [], missing_tokens: {}, mixed_type_columns: [], warnings: [] } },
+    };
+    render(<UploadPanel lang="en" file={new File([""], "rates.csv")} onFile={vi.fn()} previewing={false} progress={null} inputKey={0} preview={preview} />);
+    fireEvent.click(screen.getByText("Column profile"));
+    expect(screen.getByText("0 (0.0%)")).toBeInTheDocument();
+    expect(screen.getByText("5 (5.0%)")).toBeInTheDocument();
+    expect(screen.getByText("100 (100.0%)")).toBeInTheDocument();
+  });
 });

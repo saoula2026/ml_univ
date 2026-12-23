@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
     setupFiles: ["./src/testSetup.ts"],
   },
   server: {
-    port: 5174,
+    port: Number(env.MLSELECTOR_TEST_PORT ?? 5174),
+    strictPort: env.MLSELECTOR_TEST_PORT !== undefined,
     proxy: {
       "/api": env.MLSELECTOR_API_TARGET ?? "http://127.0.0.1:8000",
     },

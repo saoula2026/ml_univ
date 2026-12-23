@@ -88,6 +88,9 @@ const en = {
   strategy: "Strategy",
   folds: "Folds",
   rowsUsed: "Rows used",
+  trainRows: "Training rows",
+  selectionScope: "Selection scope",
+  truthBinning: "Truth binning",
   featuresUsed: "Features used",
   rowCap: "Row cap",
   featureCap: "Feature cap",
@@ -166,7 +169,7 @@ const en = {
   edaPearson: "Pearson correlation heatmap (features)",
   edaMutualInfo: "Mutual information heatmap (features)",
   edaPearsonNote: "Pearson measures linear association between numeric feature pairs only.",
-  edaMINote: "MI measures shared information after deterministic discretization. Low Pearson with higher MI suggests a possible nonlinear dependency, but MI does not prove nonlinearity.",
+  edaMINote: "MI uses pairwise observed rows after deterministic discretization. Constant pairs and pairs with fewer than ten observed rows are unavailable. MI does not prove nonlinearity.",
   edaScopeNote: "These matrices describe feature associations, not the whole dataset and not the target relationship. They do not establish that the data are linear or nonlinear.",
   edaMissing: "Missing values",
   edaConstants: "Constant columns",
@@ -177,6 +180,7 @@ const en = {
   edaCategorical: "Categorical features",
   edaDistributions: "Numeric distributions",
   edaColumnCap: "Some columns were omitted from EDA for responsiveness.",
+  edaRowSample: "EDA uses a deterministic row sample.",
   edaEmpty: "No EDA available.",
   selectionRationale: "Why this model was selected",
   rationaleWhy: "Rationale",
@@ -237,6 +241,101 @@ const en = {
   terrainContextLost: "The 3D graphics context was lost. Switch to the 2D matrix.",
   terrainPoint: "Feature pair",
   openSection: "Open section",
+  retry: "Retry",
+  recommendServiceError: "Recommendation service unavailable. You can still configure manually.",
+  validationServiceError: "Validation service unavailable. Retry before running analysis.",
+  edaServiceError: "Exploratory analysis unavailable.",
+  pcaComponent: "PC",
+  noise: "Noise",
+  yes: "Yes",
+  no: "No",
+  opMissingTarget: "Missing target rows removed",
+  opConstantColumn: "Constant column removed",
+  opIdentifier: "High-confidence identifier removed",
+  opUnusableFeature: "Unusable or identifier-like features removed",
+  opRareClass: "Rows from classes too small for cross-validation removed",
+  opDuplicate: "Exact duplicate rows flagged, not removed",
+  errorBoundaryTitle: "Dashboard could not render this response",
+  errorBoundaryFallback: "The result could not be displayed safely.",
+  errorBoundaryRetry: "Retry",
+  issueInvalidMode: "Mode must be supervised or unsupervised.",
+  issueInvalidTask: "Supervised mode requires classification or regression.",
+  issueTargetNotFound: "The selected target column was not found.",
+  issueTargetAllMissing: "The target column has no observed values.",
+  issueTargetConstant: "The target has fewer than two distinct observed values.",
+  issueInsufficientRows: "There are not enough usable rows for the required evaluation folds.",
+  issueContinuousClassification: "A continuous numeric target needs regression or explicit binning.",
+  issueCategoricalRegression: "Regression requires a numeric target.",
+  issueBinaryRegression: "The target is binary; classification is usually more appropriate.",
+  issueFewTargetValues: "The target has few distinct values; regression may be misleading.",
+  issueHighCardinality: "The target has a high unique ratio; check that it is a label.",
+  issueTargetDiscretized: "The continuous target was converted into quantile bins.",
+  issueClassImbalance: "Class imbalance may make per-class metrics unstable.",
+  issueManyClasses: "Many classes were detected; per-class metrics may be unstable.",
+  issueNoProbabilities: "Evaluation-aligned probabilities are unavailable, so ROC/AUC is unavailable.",
+  issueImportanceUnavailable: "Permutation importance is unavailable for this evaluation protocol.",
+  issueSelectionBias: "This score uses the same rows for selection and evaluation and is selection-biased.",
+  issueBinaryTargetRegression: "The target is binary; regression metrics describe a 0–1 scale.",
+  issueClusteringDropped: "Some columns were excluded from clustering; see preprocessing operations.",
+  issueClusteringEncoding: "Categorical features were one-hot encoded for clustering.",
+  issueClusteringSelectionBias: "Clustering was selected and measured on the same data; indices are exploratory.",
+  issueClusteringNoise: "Some rows were labelled noise; silhouette excludes noise where possible.",
+  issueNotEnoughNumeric: "A Pearson heatmap needs at least two numeric feature columns.",
+  issueDuplicateHeaders: "Duplicate header names were repaired with numeric suffixes.",
+  issueRenamedColumns: "Blank or duplicate headers were repaired; see the renamed columns.",
+  issueMissingTokens: "Recognized missing-value tokens were converted to missing values.",
+  issueMixedTypes: "Some columns contain both numeric and text values and will be treated as categorical.",
+  issueNoTarget: "Unsupervised mode has no target; target-like columns remain features.",
+  issueTargetMissingness: "At least half of the target values are missing; those rows will be dropped.",
+  issueIdentifierTarget: "The selected target looks like an identifier, not a meaningful prediction target.",
+  issueInvalidBins: "Discretization requires 3, 4 or 5 bins.",
+  issueTooManyClasses: "Too many text classes for a reliable quick run; group rare categories first.",
+  issueNumericCoercion: "The text target mostly parses as numbers and will be converted to numeric.",
+  reasonAmbiguous: "It could be a classification or regression target.",
+  reasonInteger: "Its integer values may be a regression target.",
+  reasonMissingness: "It has high missingness.",
+  reasonNoTarget: "No sufficiently plausible prediction target was found; clustering is an advisory alternative.",
+  reasonWeakCandidate: "The closest target candidate was weak.",
+  opAllMissing: "All values missing",
+  opDatetime: "Datetime feature not encoded by the current pipeline",
+  opRowLimit: "Row cap {count}",
+  opFeatureLimit: "Feature cap {count}; highest variance/cardinality kept",
+  protocolTrainingOnly: "Training rows only",
+  protocolBiasedRows: "All CV rows (selection-biased)",
+  protocolFoldLocal: "Fold-local target bins",
+  protocolKFold: "K-fold",
+  protocolStratified: "Stratified K-fold",
+  protocolLockedNote: "Candidates were ranked by cross-validation on the training portion; the winner was refit on that portion and scored once on a held-out 20%.",
+  protocolCvNote: "The table is small, so the winner was scored by cross-validation on the same rows used for ranking. Treat the score as exploratory and selection-biased.",
+  protocolClusterNote: "Unsupervised mode was selected explicitly; no target column is used. Silhouette also selected the configuration.",
+  statusOk: "Ready",
+  statusFailed: "Failed",
+  ciHoldoutMethod: "Percentile bootstrap over locked-holdout predictions",
+  ciCvMethod: "Percentile bootstrap over cross-validated predictions (selection-biased)",
+  ciClusterMethod: "Percentile bootstrap over per-sample silhouette values (selection-biased)",
+  ciUnavailable: "Unavailable",
+  protocolInternalIndices: "Internal validity on scaled/encoded data; no labels used",
+  evaluationInternal: "Same-data internal indices (configuration selection-biased)",
+  reasonNameTarget: "The name suggests a target.",
+  reasonLastColumn: "It is the last column, a common target position.",
+  reasonContinuous: "It is a continuous numeric column, suitable for possible regression.",
+  reasonCategorical: "It has a plausible number of categories for classification.",
+  reasonAssociated: "It is strongly associated with other columns.",
+  reasonModerateAssociation: "It is moderately associated with other columns.",
+  reasonIdentifier: "It looks identifier-like.",
+  reasonDescriptive: "It looks descriptive or text-like.",
+  reasonTemporal: "It looks temporal.",
+  reasonMeasuredFeature: "The name looks like a measured feature.",
+  reasonConstant: "It is constant.",
+  reasonHighCardinality: "It has high cardinality.",
+  reasonNoLinearAssociation: "It has no strong linear association with other columns.",
+  residual: "Residual",
+  fpr: "FPR",
+  tpr: "TPR",
+  inertia: "Inertia",
+  silhouetteBars: "Silhouette (bars)",
+  kAxis: "k",
+  stabilitySummary: "{metric}: mean {mean} (min {min}, {runs} runs)",
 } as const;
 
 type MessageKey = keyof typeof en;
@@ -329,6 +428,9 @@ const ar: Record<MessageKey, string> = {
   strategy: "الاستراتيجية",
   folds: "عدد الطيّات",
   rowsUsed: "الصفوف المستخدمة",
+  trainRows: "صفوف التدريب",
+  selectionScope: "نطاق الاختيار",
+  truthBinning: "تحويل القيم الحقيقية إلى فئات",
   featuresUsed: "الخصائص المستخدمة",
   rowCap: "حد الصفوف",
   featureCap: "حد الخصائص",
@@ -406,7 +508,7 @@ const ar: Record<MessageKey, string> = {
   edaPearson: "خريطة حرارة ارتباط بيرسون (الخصائص)",
   edaMutualInfo: "خريطة حرارة المعلومات المتبادلة (الخصائص)",
   edaPearsonNote: "يقيس بيرسون الارتباط الخطي بين أزواج الخصائص الرقمية فقط.",
-  edaMINote: "تقيس MI المعلومات المشتركة بعد تقطيع حتمي. انخفاض بيرسون مع ارتفاع MI قد يشير إلى اعتماد غير خطي محتمل، لكن MI لا يثبت اللاخطية.",
+  edaMINote: "يستخدم MI الصفوف المرصودة في كلا العمودين بعد تحويل حتمي إلى فئات. تكون الأزواج الثابتة أو التي تضم أقل من عشرة صفوف مرصودة غير متاحة. لا يثبت MI اللاخطية.",
   edaScopeNote: "تصف هذه المصفوفات ارتباطات الخصائص فقط، لا مجموعة البيانات كاملة ولا علاقتها بالهدف، ولا تثبت أن البيانات خطية أو غير خطية.",
   edaMissing: "القيم المفقودة",
   edaConstants: "أعمدة ثابتة",
@@ -417,6 +519,7 @@ const ar: Record<MessageKey, string> = {
   edaCategorical: "خصائص فئوية",
   edaDistributions: "توزيعات رقمية",
   edaColumnCap: "أُسقطت بعض الأعمدة من التحليل الاستكشافي للاستجابة.",
+  edaRowSample: "يستخدم التحليل الاستكشافي عينة صفوف حتمية.",
   edaEmpty: "لا يوجد تحليل استكشافي متاح.",
   selectionRationale: "لماذا اختير هذا النموذج",
   rationaleWhy: "المبرر",
@@ -477,10 +580,217 @@ const ar: Record<MessageKey, string> = {
   terrainContextLost: "فُقد اتصال الرسوم ثلاثية الأبعاد. انتقل إلى المصفوفة الثنائية الأبعاد.",
   terrainPoint: "زوج الخصائص",
   openSection: "افتح القسم",
+  retry: "إعادة المحاولة",
+  recommendServiceError: "خدمة التوصية غير متاحة. يمكنك ضبط الإعدادات يدويًا.",
+  validationServiceError: "خدمة التحقق غير متاحة. أعد المحاولة قبل تشغيل التحليل.",
+  edaServiceError: "التحليل الاستكشافي غير متاح.",
+  pcaComponent: "مكوّن رئيسي",
+  noise: "ضوضاء",
+  yes: "نعم",
+  no: "لا",
+  opMissingTarget: "حُذفت الصفوف ذات الهدف المفقود",
+  opConstantColumn: "حُذف عمود ثابت",
+  opIdentifier: "حُذف معرّف ذو ثقة مرتفعة",
+  opUnusableFeature: "حُذفت ميزات غير صالحة أو شبيهة بالمعرّفات",
+  opRareClass: "حُذفت صفوف الفئات الصغيرة جدًا للتحقق المتقاطع",
+  opDuplicate: "وُسِمت الصفوف المتطابقة دون حذفها",
+  errorBoundaryTitle: "تعذّر عرض استجابة لوحة التحليل",
+  errorBoundaryFallback: "تعذّر عرض النتيجة بأمان.",
+  errorBoundaryRetry: "حاول مجددًا",
+  issueInvalidMode: "يجب أن يكون الوضع موجّهًا أو غير موجّه.",
+  issueInvalidTask: "يتطلب الوضع الموجّه تصنيفًا أو انحدارًا.",
+  issueTargetNotFound: "لم يُعثر على عمود الهدف المحدد.",
+  issueTargetAllMissing: "لا يحتوي عمود الهدف على قيم مرصودة.",
+  issueTargetConstant: "يحتوي الهدف على أقل من قيمتين مميزتين مرصودتين.",
+  issueInsufficientRows: "لا توجد صفوف صالحة كافية لطيّات التقييم المطلوبة.",
+  issueContinuousClassification: "الهدف الرقمي المستمر يحتاج إلى انحدار أو تحويل صريح إلى فئات.",
+  issueCategoricalRegression: "يتطلب الانحدار هدفًا رقميًا.",
+  issueBinaryRegression: "الهدف ثنائي؛ التصنيف أنسب عادةً.",
+  issueFewTargetValues: "للهدف قيم مميزة قليلة؛ قد يكون الانحدار مضللًا.",
+  issueHighCardinality: "للهدف نسبة تفرّد مرتفعة؛ تحقق من كونه تصنيفًا لا معرّفًا.",
+  issueTargetDiscretized: "حُوّل الهدف المستمر إلى فئات كمية.",
+  issueClassImbalance: "قد يجعل عدم توازن الفئات المقاييس الخاصة بكل فئة غير مستقرة.",
+  issueManyClasses: "اكتُشفت فئات كثيرة؛ قد تكون المقاييس الخاصة بكل فئة غير مستقرة.",
+  issueNoProbabilities: "الاحتمالات المتوافقة مع التقييم غير متاحة، لذلك ROC/AUC غير متاح.",
+  issueImportanceUnavailable: "أهمية الخصائص بالتبديل غير متاحة لبروتوكول التقييم هذا.",
+  issueSelectionBias: "يستخدم هذا الرقم الصفوف نفسها للاختيار والتقييم، ولذلك هو متحيز للاختيار.",
+  issueBinaryTargetRegression: "الهدف ثنائي؛ تصف مقاييس الانحدار مقياسًا من 0 إلى 1.",
+  issueClusteringDropped: "استُبعدت بعض الأعمدة من التجميع؛ راجع عمليات المعالجة.",
+  issueClusteringEncoding: "حُوّلت الخصائص الفئوية إلى ترميز one-hot للتجميع.",
+  issueClusteringSelectionBias: "اختير التجميع وقيس على البيانات نفسها؛ المؤشرات استكشافية.",
+  issueClusteringNoise: "صُنفت بعض الصفوف كضوضاء؛ يستبعد Silhouette الضوضاء حيثما أمكن.",
+  issueNotEnoughNumeric: "تحتاج خريطة بيرسون إلى عمودين رقميين على الأقل.",
+  issueDuplicateHeaders: "أُصلحت أسماء العناوين المكررة بلاحقات رقمية.",
+  issueRenamedColumns: "أُصلحت العناوين الفارغة أو المكررة؛ راجع الأعمدة المعاد تسميتها.",
+  issueMissingTokens: "حُوّلت رموز القيم المفقودة المعروفة إلى قيم مفقودة.",
+  issueMixedTypes: "تحتوي بعض الأعمدة على قيم رقمية ونصية، وستُعامل كفئوية.",
+  issueNoTarget: "لا يستخدم الوضع غير الموجّه هدفًا؛ تبقى الأعمدة الشبيهة بالهدف خصائص.",
+  issueTargetMissingness: "نصف قيم الهدف على الأقل مفقود؛ ستُحذف تلك الصفوف.",
+  issueIdentifierTarget: "يبدو الهدف المحدد معرّفًا، وليس هدف تنبؤ ذا معنى.",
+  issueInvalidBins: "يتطلب التحويل إلى فئات 3 أو 4 أو 5 فئات.",
+  issueTooManyClasses: "فئات النص كثيرة لتشغيل سريع موثوق؛ اجمع الفئات النادرة أولًا.",
+  issueNumericCoercion: "يمكن تفسير معظم قيم الهدف النصي كأرقام وستُحوّل إلى قيم رقمية.",
+  reasonAmbiguous: "قد يناسب الهدف التصنيف أو الانحدار.",
+  reasonInteger: "قد تناسب قيمه الصحيحة هدف انحدار.",
+  reasonMissingness: "لديه نسبة قيم مفقودة مرتفعة.",
+  reasonNoTarget: "لم يُعثر على هدف تنبؤ محتمل بدرجة كافية؛ التجميع بديل استشاري.",
+  reasonWeakCandidate: "كان أقرب مرشح للهدف ضعيفًا.",
+  opAllMissing: "كل القيم مفقودة",
+  opDatetime: "خاصية زمنية لا يرمّزها خط المعالجة الحالي",
+  opRowLimit: "حد الصفوف {count}",
+  opFeatureLimit: "حد الخصائص {count}؛ احتُفظ بالأعلى تباينًا أو تفرّدًا",
+  protocolTrainingOnly: "صفوف التدريب فقط",
+  protocolBiasedRows: "كل صفوف التحقق المتقاطع (متحيز للاختيار)",
+  protocolFoldLocal: "فئات الهدف المحلية لكل طيّة",
+  protocolKFold: "تحقق متقاطع بطيات",
+  protocolStratified: "تحقق متقاطع بطيات طبقية",
+  protocolLockedNote: "رُتبت النماذج بالتحقق المتقاطع على التدريب؛ ثم أعيد تدريب الفائز على التدريب وقُيّم مرة واحدة على 20٪ محجوزة.",
+  protocolCvNote: "الجدول صغير، لذلك قُيّم الفائز بالتحقق المتقاطع على الصفوف المستخدمة للترتيب نفسها. تعامل مع الدرجة كاستكشافية ومتحيزة للاختيار.",
+  protocolClusterNote: "اختير الوضع غير الموجّه صراحةً؛ لا يستخدم عمود هدف. واستخدم Silhouette أيضًا لاختيار الإعداد.",
+  statusOk: "جاهز",
+  statusFailed: "فشل",
+  ciHoldoutMethod: "إعادة معاينة مئوية لتنبؤات مجموعة الاختبار المحجوزة",
+  ciCvMethod: "إعادة معاينة مئوية لتنبؤات التحقق المتقاطع (متحيزة للاختيار)",
+  ciClusterMethod: "إعادة معاينة مئوية لقيم Silhouette لكل صف (متحيزة للاختيار)",
+  ciUnavailable: "غير متاح",
+  protocolInternalIndices: "مؤشرات صلاحية داخلية على بيانات مُقيسة/مُرمّزة؛ دون استخدام تسميات",
+  evaluationInternal: "مؤشرات داخلية على البيانات نفسها (اختيار الإعداد متحيز)",
+  reasonNameTarget: "يشير الاسم إلى هدف.",
+  reasonLastColumn: "إنه العمود الأخير، وهو موضع شائع للهدف.",
+  reasonContinuous: "إنه عمود رقمي مستمر، وقد يناسب الانحدار.",
+  reasonCategorical: "له عدد فئات مناسب محتمل للتصنيف.",
+  reasonAssociated: "يرتبط بقوة بالأعمدة الأخرى.",
+  reasonModerateAssociation: "يرتبط بدرجة متوسطة بالأعمدة الأخرى.",
+  reasonIdentifier: "يبدو شبيهًا بالمعرّف.",
+  reasonDescriptive: "يبدو وصفيًا أو نصيًا.",
+  reasonTemporal: "يبدو زمنيًا.",
+  reasonMeasuredFeature: "يبدو الاسم كأنه خاصية مقاسة.",
+  reasonConstant: "إنه ثابت.",
+  reasonHighCardinality: "له تفرّد مرتفع.",
+  reasonNoLinearAssociation: "لا يملك ارتباطًا خطيًا قويًا بالأعمدة الأخرى.",
+  residual: "الباقي",
+  fpr: "معدل الإيجابيات الكاذبة",
+  tpr: "معدل الإيجابيات الحقيقية",
+  inertia: "العطالة",
+  silhouetteBars: "Silhouette (أعمدة)",
+  kAxis: "k",
+  stabilitySummary: "{metric}: المتوسط {mean} (الأدنى {min}، {runs} تشغيلات)",
 };
 
 export const MESSAGES: Record<Language, Record<MessageKey, string>> = { en, ar };
 export type { MessageKey };
+
+let activeLanguage: Language = "en";
+export function setLanguage(language: Language): void { activeLanguage = language; }
+export function currentLanguage(): Language { return activeLanguage; }
+
+const ISSUE_KEYS: Record<string, MessageKey> = {
+  invalid_mode: "issueInvalidMode", invalid_task: "issueInvalidTask",
+  target_not_found: "issueTargetNotFound", target_all_missing: "issueTargetAllMissing",
+  target_constant: "issueTargetConstant", insufficient_rows_for_evaluation: "issueInsufficientRows",
+  continuous_target_for_classification: "issueContinuousClassification",
+  categorical_target_for_regression: "issueCategoricalRegression",
+  binary_target_regression: "issueBinaryTargetRegression", few_distinct_target_values: "issueFewTargetValues",
+  high_cardinality_target: "issueHighCardinality", target_will_be_discretized: "issueTargetDiscretized",
+  class_imbalance: "issueClassImbalance", many_classes: "issueManyClasses",
+  no_probabilities: "issueNoProbabilities", importance_unavailable: "issueImportanceUnavailable",
+  selection_bias_cv_only: "issueSelectionBias", clustering_dropped_columns: "issueClusteringDropped",
+  clustering_categorical_encoding: "issueClusteringEncoding", clustering_selection_bias: "issueClusteringSelectionBias",
+  clustering_noise: "issueClusteringNoise", not_enough_numeric: "issueNotEnoughNumeric",
+  duplicate_headers: "issueDuplicateHeaders", renamed_columns: "issueRenamedColumns",
+  missing_tokens_converted: "issueMissingTokens", mixed_type_columns: "issueMixedTypes",
+  no_target_in_unsupervised: "issueNoTarget", target_high_missingness: "issueTargetMissingness",
+  target_looks_like_identifier: "issueIdentifierTarget", invalid_bin_count: "issueInvalidBins",
+  too_many_classes: "issueTooManyClasses", target_coerced_to_numeric: "issueNumericCoercion",
+  target_discretized: "issueTargetDiscretized",
+};
+
+const REASON_KEYS: Array<[string, MessageKey]> = [
+  ["name suggests a target", "reasonNameTarget"], ["last column (common target position)", "reasonLastColumn"],
+  ["continuous numeric column", "reasonContinuous"], ["plausible classification target", "reasonCategorical"],
+  ["strongly associated", "reasonAssociated"], ["moderately associated", "reasonModerateAssociation"],
+  ["identifier-like", "reasonIdentifier"], ["descriptive/text-like", "reasonDescriptive"],
+  ["temporal", "reasonTemporal"], ["measured feature", "reasonMeasuredFeature"],
+  ["constant column", "reasonConstant"], ["high cardinality", "reasonHighCardinality"],
+  ["no linear association", "reasonNoLinearAssociation"],
+  ["possible classification target", "reasonCategorical"],
+  ["could be classification or regression", "reasonAmbiguous"],
+  ["integer values: possible regression target", "reasonInteger"],
+  ["high missingness", "reasonMissingness"],
+];
+
+export function localizeIssue(lang: Language, code: string, fallback: string): string {
+  if (lang === "en") return fallback;
+  const key = ISSUE_KEYS[code];
+  return key ? t(lang, key) : fallback;
+}
+
+export function localizeReason(lang: Language, reason: string): string {
+  if (lang === "en") return reason;
+  if (reason.startsWith("I could not identify a sufficiently plausible prediction target.")) {
+    return t(lang, "reasonNoTarget") + (reason.endsWith("The closest candidate was weak.") ? ` ${t(lang, "reasonWeakCandidate")}` : "");
+  }
+  const match = REASON_KEYS.find(([needle]) => reason.toLowerCase().includes(needle));
+  if (!match) return reason;
+  const translated = t(lang, match[1]);
+  const count = reason.match(/^(\d+) (?:categories|distinct values|integer values)/);
+  return count ? `${translated} (${count[1]})` : translated;
+}
+
+export function localizeOperationReason(lang: Language, reason: string): string {
+  if (lang === "en") return reason;
+  const rowCap = reason.match(/^row cap (\d+)$/);
+  if (rowCap) return t(lang, "opRowLimit").replace("{count}", rowCap[1]);
+  const featureCap = reason.match(/^feature cap (\d+); highest variance\/cardinality kept$/);
+  if (featureCap) return t(lang, "opFeatureLimit").replace("{count}", featureCap[1]);
+  const keys: Record<string, MessageKey> = {
+    "missing target values": "opMissingTarget",
+    "missing or non-finite target values": "opMissingTarget",
+    "constant column": "opConstantColumn",
+    "high-confidence identifier candidate": "opIdentifier",
+    "unusable or identifier-like features": "opUnusableFeature",
+    "classes with fewer than two rows cannot be cross-validated": "opRareClass",
+    "exact duplicate rows detected; not removed automatically": "opDuplicate",
+    "all values missing": "opAllMissing",
+    "datetime feature; not encoded by the current tabular pipeline": "opDatetime",
+  };
+  return keys[reason] ? t(lang, keys[reason]) : reason;
+}
+
+export function localizeProtocolValue(lang: Language, value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "boolean") return t(lang, value ? "yes" : "no");
+  const keys: Record<string, MessageKey> = {
+    training_only: "protocolTrainingOnly", all_cv_rows_selection_biased: "protocolBiasedRows",
+    fold_local: "protocolFoldLocal", "k-fold": "protocolKFold", "stratified k-fold": "protocolStratified",
+    locked_holdout: "evaluationLocked", cross_validation_only: "evaluationCV",
+    same_data_internal_indices: "evaluationInternal",
+    "internal validity on scaled/encoded data; no labels used": "protocolInternalIndices",
+  };
+  return keys[String(value)] ? t(lang, keys[String(value)]) : String(value);
+}
+
+export function localizeProtocolNote(lang: Language, note: string): string {
+  if (lang === "en") return note;
+  if (note.startsWith("Candidates were ranked by cross-validation on the training portion")) return t(lang, "protocolLockedNote");
+  if (note.startsWith("The table is small, so the winner was scored by cross-validation")) return t(lang, "protocolCvNote");
+  if (note.startsWith("Unsupervised mode selected explicitly")) return t(lang, "protocolClusterNote");
+  return note;
+}
+
+export function localizeStatus(lang: Language, status: string): string {
+  const key: Record<string, MessageKey> = { ok: "statusOk", failed: "statusFailed" };
+  return key[status] ? t(lang, key[status]) : status;
+}
+
+export function localizeCiMethod(lang: Language, method: string): string {
+  if (lang === "en") return method;
+  if (method.startsWith("percentile bootstrap over locked-holdout predictions")) return t(lang, "ciHoldoutMethod");
+  if (method.startsWith("percentile bootstrap over cross-validated predictions")) return t(lang, "ciCvMethod");
+  if (method.startsWith("percentile bootstrap over per-sample silhouette values")) return t(lang, "ciClusterMethod");
+  if (method === "unavailable") return t(lang, "ciUnavailable");
+  return method;
+}
 
 export function t(lang: Language, key: MessageKey): string {
   return MESSAGES[lang][key];
