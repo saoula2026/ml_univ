@@ -39,6 +39,10 @@ ml_univ/
 │       ├── TP3_Iris.ipynb                   # Multi-class classification benchmark (English)
 │       └── TP3_Iris_Arabic.ipynb            # النسخة الكاملة باللغة العربية الأكاديمية
 │
+├── ML-Project-Selector/      # Capstone: governed ML benchmark + meta-learning algorithm selector
+│   ├── src/mlselector/         #   Python core (pipelines, LODO meta-model, FastAPI upload API)
+│   ├── dashboard/              #   Bilingual React upload dashboard (Vercel project 1)
+│   └── presentation/           #   Bilingual visual-first academic slide deck (Vercel project 2)
 └── tpXX/                     # Future modules (Clustering, PCA, Deep Learning)
 ```
 
@@ -166,6 +170,28 @@ git checkout main
 git merge feature/tp03-classification
 git push origin main
 ```
+
+---
+
+## 🎓 Capstone — Intelligent ML Algorithm Selector (`ML-Project-Selector/`)
+
+A governed, reproducible workflow that profiles a tabular dataset, trains the course algorithms under a leakage-safe protocol (preprocessing inside folds, mean-CV ranking, locked holdout), ranks them by task-appropriate metrics, and adds a **meta-learning selector** validated leave-one-dataset-out over **72 datasets** (50 classification / 22 regression). Measured LODO outcome: classification keeps the simpler baseline shortlist (learned regret 0.05625 vs global-best 0.03097); regression uses the learned selector (0.26041 vs 4.79297) — full numbers, bootstrap CIs, and limits in [`ML-Project-Selector/README.md`](./ML-Project-Selector/README.md).
+
+| App | What it is | Local dev |
+| :--- | :--- | :--- |
+| **Dashboard** (`ML-Project-Selector/dashboard/`) | Bilingual (EN/AR) React upload dashboard connected to the FastAPI backend: preview → recommend → EDA → validate → analyze | `npm run dev` → `http://127.0.0.1:5174` (API on `:8000`) |
+| **Presentation** (`ML-Project-Selector/presentation/`) | Visual-first bilingual academic slide deck (11 slides: pipeline diagrams, LODO dot-grid, regret forest plots with CIs, nine-fixture evidence matrix; keyboard + fullscreen) | `npm run dev` → `http://127.0.0.1:5173` |
+
+### ☁️ Deploy on Vercel (two parallel projects)
+
+Each app has its own `vercel.json` and deploys independently — create **two Vercel projects** from this repo:
+
+| Vercel project | Root Directory | Build |
+| :--- | :--- | :--- |
+| Dashboard | `ML-Project-Selector/dashboard` | `npm run build` → `dist/` |
+| Presentation | `ML-Project-Selector/presentation` | `npm run build` → `dist/` |
+
+For the dashboard project, set the environment variable **`MLSELECTOR_API_ORIGIN`** to your deployed FastAPI origin (e.g. `https://your-api.example.com`); `dashboard/vercel.json` rewrites `/api/*` to `$MLSELECTOR_API_ORIGIN/api/*`. (Alternatively set `VITE_API_BASE_URL` at build time to the same origin.) The presentation is fully static and needs no environment variables.
 
 ---
 

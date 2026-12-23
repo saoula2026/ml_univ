@@ -190,6 +190,14 @@ JSON inside `presentation/` were removed. See
 `docs/presentation-validation-2026-12-23.md` for the recovery record and
 verification evidence.
 
+**Vercel (parallel deploys):** `dashboard/` and `presentation/` each carry a
+`vercel.json` (Vite framework, `npm run build` → `dist/`). Create two Vercel
+projects with Root Directory set to `ML-Project-Selector/dashboard` and
+`ML-Project-Selector/presentation`. For the dashboard project, set
+`MLSELECTOR_API_ORIGIN` to the deployed FastAPI origin; its `vercel.json`
+rewrites `/api/*` there (the app also honors `VITE_API_BASE_URL`).
+The presentation is static and needs no environment variables.
+
 API endpoints:
 
 | Endpoint | Inputs | Behaviour |
