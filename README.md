@@ -39,11 +39,15 @@ ml_univ/
 │       ├── TP3_Iris.ipynb                   # Multi-class classification benchmark (English)
 │       └── TP3_Iris_Arabic.ipynb            # النسخة الكاملة باللغة العربية الأكاديمية
 │
+├── tp4/                      # TP 4: Unsupervised Learning & Clustering
+│   └── tp_clustering_iris.ipynb   # Iris clustering: K-Means, Hierarchical (Ward), DBSCAN + PCA
+│
 ├── ML-Project-Selector/      # Capstone: governed ML benchmark + meta-learning algorithm selector
 │   ├── src/mlselector/         #   Python core (pipelines, LODO meta-model, FastAPI upload API)
 │   ├── dashboard/              #   Bilingual React upload dashboard (Vercel project 1)
-│   └── presentation/           #   Bilingual visual-first academic slide deck (Vercel project 2)
-└── tpXX/                     # Future modules (Clustering, PCA, Deep Learning)
+│   ├── presentation/           #   Bilingual visual-first academic slide deck (Vercel project 2)
+│   └── docs/                   #   Validation reports for dashboard & presentation
+└── tpXX/                     # Future modules (Deep Learning, …)
 ```
 
 ---
@@ -55,7 +59,7 @@ ml_univ/
 | **[TP 01](./tp01/)** | **Data Exploration, Cleaning & Preprocessing** | Titanic Dataset (`train.csv`) | • Missing value imputation<br>• Outlier detection & IQR bounds<br>• One-Hot & Ordinal Encoding<br>• Descriptive statistical analysis | ✅ Completed |
 | **[TP 02](./tp2/)** | **Supervised Learning: Regression** | Diabetes Clinical Dataset (`diabetes.csv`) | • Simple & Multivariate Linear Regression<br>• Polynomial Regression (Deg 2)<br>• Multicollinearity & VIF Diagnostics<br>• Ridge ($L_2$) & Lasso ($L_1$) Regularization<br>• MAE, RMSE, $R^2$, and Adjusted $R^2$ | ✅ Completed |
 | **[TP 03](./TP3/)** | **Supervised Learning: Classification**<br>*(Chapter IV: Classification)* | • Breast Cancer Wisconsin Diagnostic ($N=569, d=30$)<br>• Fisher's Iris Dataset ($N=150, d=4, C=3$) | • 11 Classifiers (Linear & Non-linear)<br>• Stratified Hold-out (80/20) & 5-Fold CV<br>• Confusion Matrices & ROC-AUC curves<br>• Decision Tree Structure plots (`plot_tree`)<br>• Hyperparameter Tuning (`GridSearchCV`)<br>• **Bilingual:** English & Arabic Editions | ✅ Completed |
-| **TP 04** | **Unsupervised Learning & Clustering** | *TBD* | • $K$-Means & Hierarchical Clustering<br>• PCA & Dimensionality Reduction | ⏳ Upcoming |
+| **[TP 04](./tp4/)** | **Unsupervised Learning & Clustering** | Fisher's Iris Dataset (built-in `$sklearn.datasets.load_iris`, 150 rows × 4 features) | • StandardScaler (distance-based methods)<br>• K-Means — elbow method & silhouette score for $k$<br>• Hierarchical Clustering (Ward) — dendrogram cut<br>• DBSCAN — k-distance graph & `eps`/`min_samples` sweep<br>• PCA 2D projection (≈96% variance) & cluster comparison | ✅ Completed |
 
 ---
 
