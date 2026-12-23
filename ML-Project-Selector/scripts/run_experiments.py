@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate real experiment records -> presentation export JSON.
+"""Generate real experiment records -> benchmark archive JSON.
 Usage: python scripts/run_experiments.py [--datasets breast_cancer diabetes ...]"""
 import argparse
 import sys
@@ -11,7 +11,7 @@ from mlselector.export import write_export
 from mlselector.reporting import write_reports
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUT = ROOT / "presentation" / "src" / "data" / "generated" / "experiments.json"
+DEFAULT_OUT = ROOT / "experiments" / "export" / "experiments.json"
 REPORTS_DIR = ROOT / "experiments" / "reports"
 
 

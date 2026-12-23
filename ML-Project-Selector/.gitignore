@@ -13,9 +13,15 @@ __pycache__/
 presentation/node_modules/
 presentation/dist/
 presentation/*.tsbuildinfo
+dashboard/node_modules/
+dashboard/dist/
+dashboard/*.tsbuildinfo
 
 # --- Logs / scratch ---
 *.log
 
 # --- Generated reports (regenerate with scripts/run_experiments.py) ---
 experiments/reports/
+
+# --- OpenML raw table cache (regenerate with scripts/collect_meta_dataset.py) ---
+data/meta/cache/
