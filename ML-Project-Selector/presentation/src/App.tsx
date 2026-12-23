@@ -8,6 +8,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>("light");
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const slides = useMemo(() => buildSlides(lang), [lang]);
   const total = slides.length;
@@ -21,6 +22,25 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const onFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFullscreen);
+    return () => document.removeEventListener("fullscreenchange", onFullscreen);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.querySelector<HTMLElement>(".deck")?.requestFullscreen?.();
+    } catch {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    }
+  }, []);
+
+  const fsLabel = isFullscreen
+    ? (rtl ? "الخروج من ملء الشاشة" : "Exit fullscreen")
+    : (rtl ? "ملء الشاشة" : "Fullscreen");
 
   const goTo = useCallback(
     (i: number) => {
@@ -74,13 +94,7 @@ export default function App() {
   const slide = slides[index];
 
   return (
-    <div className="deck" data-theme={theme} dir={rtl ? "rtl" : "ltr"}>
-      <div className="bg-orbs" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-
+    <div className={`deck ${isFullscreen ? "is-fullscreen" : ""}`} data-theme={theme} dir={rtl ? "rtl" : "ltr"}>
       <header className="deck-top">
         <div className="deck-brand">
           <span className="brand-dot" />
@@ -95,6 +109,15 @@ export default function App() {
             title={rtl ? "تبديل السمة" : "Toggle theme"}
           >
             {theme === "light" ? "☾" : "☀"}
+          </button>
+          <button
+            type="button"
+            className="control-btn"
+            onClick={toggleFullscreen}
+            aria-label={fsLabel}
+            title={fsLabel}
+          >
+            {isFullscreen ? "↙" : "⛶"}
           </button>
           <div className="lang-switch" role="group" aria-label={rtl ? "اللغة" : "Language"}>
             <button

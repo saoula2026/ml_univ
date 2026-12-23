@@ -3,9 +3,11 @@
 A governed, reproducible workflow that profiles a tabular dataset, trains the
 classical algorithms from the university ML course under a leakage-safe
 validation protocol, ranks them by task-appropriate metrics, and exposes a
-separate bilingual React upload dashboard connected to FastAPI. A new
-bilingual animated slide deck replaces the old presentation, and an
-independent course-study notebook lives under `notebooks/00_course_study/`.
+separate bilingual React upload dashboard connected to FastAPI. A bilingual,
+visual-first academic slide deck (diagrams, LODO dot-grid, regret forest plots
+with confidence intervals, and a nine-fixture evidence matrix) presents the
+verified system and experiments, while an independent course-study notebook
+lives under `notebooks/00_course_study/`.
 
 This repository directory is self-contained. The original TP1–TP4 coursework
 in the parent repository is unchanged and served as the specification source
@@ -164,18 +166,29 @@ MLSELECTOR_CORS_ORIGINS='http://127.0.0.1:5187,http://localhost:5187' \
   PYTHONPATH=src uvicorn mlselector.api:app --host 127.0.0.1 --port 8002
 MLSELECTOR_API_TARGET=http://127.0.0.1:8002 npm run dev -- --host 127.0.0.1 --port 5187
 
-# In another terminal, animated bilingual presentation:
+# In another terminal, bilingual academic presentation:
 cd presentation
 npm install
+npm test              # evidence values + deck navigation/presentation-shell tests
 npm run build         # production build in presentation/dist
 npm run dev           # http://localhost:5173 (presentation)
 ```
 
 The dashboard is **separate** from the presentation: the dashboard is the
-FastAPI-linked upload application, while `presentation/` is an animated
-bilingual slide deck with keyboard/dot navigation, light/dark themes, and
-English LTR / Arabic RTL support. The old dashboard code and generated JSON
-inside `presentation/` were removed.
+FastAPI-linked upload application, while `presentation/` is a visual-first
+bilingual academic slide deck (11 sequential slides with assertion titles,
+keyboard/dot navigation, previous/next controls, a Fullscreen button,
+light/dark themes, and English LTR / Arabic RTL support). Each slide is led
+by a figure built from the verified evidence — pipeline and split diagrams, a
+72-dot leave-one-dataset-out grid, a corpus donut, top-1/top-3 bars, per-task
+regret forest plots with 95% bootstrap confidence intervals, inference bars,
+and a nine-fixture upload-evidence matrix with warnings kept on their rows.
+One schematic 3D meta-feature scatter (clearly labelled as illustrative
+positions, lazy-loaded) appears on the research-question slide only; there is
+no orbital or virtual-world navigation. The old dashboard code and generated
+JSON inside `presentation/` were removed. See
+`docs/presentation-validation-2026-12-23.md` for the recovery record and
+verification evidence.
 
 API endpoints:
 
@@ -375,7 +388,7 @@ scripts/
 data/meta/             verified manifest, meta-examples, CSV, selection
 models/                versioned selector bundle + measured evaluation JSON (with CIs)
 dashboard/             Vite + React + TypeScript FastAPI upload dashboard (bilingual)
-presentation/          Vite + React + TypeScript animated bilingual slide deck
+presentation/          Vite + React + TypeScript visual-first bilingual academic slide deck (figures in src/figures.tsx, verified values in src/evidence.ts)
 experiments/export/    preserved benchmark archive records
 experiments/           generated records/reports (regenerable outputs)
 notebooks/00_course_study/  independent breast-cancer course study (Arabic README/data card)
